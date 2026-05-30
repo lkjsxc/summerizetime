@@ -54,6 +54,30 @@ test("seals interim speech after silence", () => {
   assert.equal(sealed.segments[0].text, "まだ確定していない発話です");
 });
 
+test("does not duplicate repeated recognition text after a short pause", () => {
+  const first = applySpeechEvent(listeningState(), {
+    type: "speech",
+    text: "今日は会議の話をしています",
+    isFinal: true,
+    atMs: 1000,
+  });
+  const repeated = applySpeechEvent(first, {
+    type: "speech",
+    text: "今日は会議の話をしています",
+    isFinal: true,
+    atMs: 2400,
+  });
+  const continued = applySpeechEvent(repeated, {
+    type: "speech",
+    text: "会議の話をしています 次に進みます",
+    isFinal: true,
+    atMs: 3100,
+  });
+
+  assert.equal(continued.currentSegment, "今日は会議の話をしています 次に進みます");
+  assert.equal(continued.chatMessages[0].text, "今日は会議の話をしています 次に進みます");
+});
+
 test("keeps listening while sealing a segment for summary", () => {
   const state = applySpeechEvent(listeningState(), {
     type: "speech",

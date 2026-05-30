@@ -34,6 +34,15 @@ const silenceRemainingMs = (state: AppState): number =>
     ? state.silenceMs
     : Math.max(0, state.silenceMs - (state.nowMs - state.lastSpeechAtMs));
 
+const ambientWarmth = (state: AppState): number => {
+  if (state.status !== "listening" || state.lastSpeechAtMs === undefined) return 0;
+  const silenceAge = Math.max(0, state.nowMs - state.lastSpeechAtMs);
+  const speechAge = Math.max(0, state.nowMs - (state.segmentStartedAtMs ?? state.lastSpeechAtMs));
+  const warmTarget = Math.min(100, 18 + speechAge / 300);
+  if (silenceAge < 900) return warmTarget;
+  return Math.max(0, warmTarget * (1 - silenceAge / state.silenceMs));
+};
+
 const waveBars = (state: AppState): string =>
   state.audioHistory.map((value) => {
     const height = Math.max(3, value);
@@ -150,7 +159,7 @@ export const render = (state: AppState): void => {
   const progress = 1 - remaining / state.silenceMs;
 
   root.innerHTML = `
-    <main class="shell">
+    <main class="shell" style="--warmth:${(ambientWarmth(state) / 100).toFixed(3)}">
       <section class="workspace">
         <header class="topbar">
           <h1>non-silence-summerizer</h1>

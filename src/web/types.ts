@@ -65,7 +65,6 @@ export type BackchannelSettings = {
   readonly model: string;
   readonly apiKey: string;
   readonly intervalMs: number;
-  readonly maxParallel: number;
   readonly speakAfterMs: number;
 };
 

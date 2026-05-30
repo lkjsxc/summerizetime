@@ -19,6 +19,28 @@ export type SegmentDraft = {
 export const normalizeTranscript = (value: string): string =>
   value.replace(/\s+/g, " ").trim();
 
+const overlapLength = (left: string, right: string): number => {
+  const max = Math.min(left.length, right.length);
+  for (let length = max; length >= 4; length -= 1) {
+    if (left.endsWith(right.slice(0, length))) return length;
+  }
+  return 0;
+};
+
+export const mergeTranscript = (base: string, incoming: string): string => {
+  const left = normalizeTranscript(base);
+  const right = normalizeTranscript(incoming);
+  if (!left) return right;
+  if (!right) return left;
+  if (left === right) return left;
+  if (right.startsWith(left)) return right;
+  if (right.length >= 8 && left.endsWith(right)) return left;
+
+  const overlap = overlapLength(left, right);
+  const suffix = overlap > 0 ? right.slice(overlap) : right;
+  return normalizeTranscript(`${left} ${suffix}`);
+};
+
 export const compactTranscript = (
   value: string,
   limit = 6000,

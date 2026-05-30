@@ -1,4 +1,4 @@
-import { normalizeTranscript } from "../shared/transcript.js";
+import { mergeTranscript, normalizeTranscript } from "../shared/transcript.js";
 import type { BackchannelResponse } from "../shared/types.js";
 import { activityPoint } from "./metrics.js";
 import type { AppState, BackchannelSettings, ClientSegment, ListeningStatus, SpeechEvent } from "./types.js";
@@ -34,7 +34,6 @@ export const initialState = (supported: boolean): AppState => ({
     model: "auto",
     apiKey: "",
     intervalMs: 2000,
-    maxParallel: 2,
     speakAfterMs: 700,
   },
   backchannels: [],
@@ -110,9 +109,10 @@ const updateUserMessage = (
 
   return state.chatMessages.map((item) => {
     if (item.messageId !== messageId || item.role !== "user") return item;
+    const draftText = item.text && mergeTranscript(item.text, text) === item.text ? undefined : text;
     return isFinal
-      ? { ...item, text: normalizeTranscript(`${item.text} ${text}`), draftText: undefined, atMs }
-      : { ...item, draftText: text, atMs };
+      ? { ...item, text: mergeTranscript(item.text, text), draftText: undefined, atMs }
+      : { ...item, draftText, atMs };
   });
 };
 
@@ -138,8 +138,8 @@ export const applySpeechEvent = (state: AppState, event: SpeechEvent): AppState 
   return event.isFinal
     ? {
         ...base,
-        currentSegment: normalizeTranscript(`${state.currentSegment} ${text}`),
-        finalTranscript: normalizeTranscript(`${state.finalTranscript} ${text}`),
+        currentSegment: mergeTranscript(state.currentSegment, text),
+        finalTranscript: mergeTranscript(state.finalTranscript, text),
         interimTranscript: "",
       }
     : { ...base, interimTranscript: text };

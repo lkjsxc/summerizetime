@@ -22,7 +22,7 @@ import { render } from "./view.js";
 let state: AppState = initialState(supportsSpeechRecognition());
 let controller: ReturnType<typeof createSpeechController> | undefined;
 let audioMonitor: Awaited<ReturnType<typeof createAudioMonitor>> | undefined;
-let backchannelInFlight = 0;
+let backchannelRequestActive = false;
 let lastBackchannelAtMs = 0;
 let lastBackchannelReleaseAtMs = 0;
 
@@ -83,10 +83,10 @@ const loadPublicConfig = async (): Promise<void> => {
 };
 
 const submitBackchannel = async (): Promise<void> => {
-  if (backchannelInFlight >= state.backchannel.maxParallel) return;
+  if (backchannelRequestActive) return;
   const context = backchannelContext(state);
   if (!context) return;
-  backchannelInFlight += 1;
+  backchannelRequestActive = true;
 
   try {
     const reply = await requestBackchannel({ ...state, currentSegment: context });
@@ -99,7 +99,7 @@ const submitBackchannel = async (): Promise<void> => {
     const message = error instanceof Error ? error.message : "Backchannel failed";
     commit({ ...state, backchannelMessage: message });
   } finally {
-    backchannelInFlight -= 1;
+    backchannelRequestActive = false;
   }
 };
 

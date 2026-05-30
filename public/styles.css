@@ -10,11 +10,14 @@
 body { margin: 0; }
 
 .shell {
+  --warmth: 0;
   background:
-    radial-gradient(circle at 48% 8%, rgba(255, 158, 76, .14), transparent 26rem),
+    radial-gradient(circle at 48% 8%, rgba(255, 166, 76, calc(.06 + var(--warmth) * .3)), transparent 28rem),
+    radial-gradient(circle at 20% 76%, rgba(74, 126, 255, calc(.25 - var(--warmth) * .18)), transparent 32rem),
     linear-gradient(135deg, #09111f, #101827 50%, #07121f);
   display: grid;
   min-height: 100vh;
+  transition: background 900ms ease;
 }
 
 .workspace {

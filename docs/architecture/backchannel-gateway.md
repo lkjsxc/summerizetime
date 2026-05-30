@@ -34,6 +34,7 @@ Use `auto` as the model value to ask the endpoint for `/models` and use the firs
 - Avoid formulaic mirroring such as `という点が気になっているんだね`.
 - Use polite Japanese listener responses. Avoid casual endings such as `だね`, `だよ`, and bare `うん`.
 - If the local model returns empty or repetitive text, use a varied deterministic fallback based on the latest speech topic.
+- Send backchannel requests serially. Do not run multiple listener requests in parallel.
 - Keep requests small and release at most one visible response every two seconds.
 - Release queued responses only after a short speech gap, so the app sounds like it is filling silence rather than interrupting.
 - Continue releasing responses until the silence threshold ends the moment.
