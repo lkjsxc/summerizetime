@@ -34,6 +34,23 @@ All score values are integers from 0 to 100. The server validates Gemini output 
 
 The server may read `GEMINI_API_KEY`. Browser-delivered code must never contain the key or any derived credential.
 
+## Backchannel Request
+
+The browser sends:
+
+- `sessionId`
+- `language`
+- `transcript`: current unsummarized speech context
+- `baseUrl`: OpenAI-compatible API base URL or chat completions URL
+- `model`: model id loaded by that endpoint
+- `apiKey`: optional user-provided key for non-local endpoints
+
+The server returns:
+
+- `text`: one short listener response
+- `model`
+- `receivedAt`
+
 ## Idempotency
 
 `sessionId` plus `segmentId` identify a submitted segment. The server may deduplicate in memory, and the browser should not create a new `segmentId` for a retry of the same text.

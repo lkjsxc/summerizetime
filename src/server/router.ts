@@ -2,7 +2,12 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { publicConfig, type AppConfig } from "./config.js";
 import { serveStatic } from "./static.js";
 import type { Summarizer } from "./gemini.js";
-import { validateMomentSummary, validateSummaryRequest } from "../shared/validation.js";
+import { requestBackchannel } from "./backchannel.js";
+import {
+  validateBackchannelRequest,
+  validateMomentSummary,
+  validateSummaryRequest,
+} from "../shared/validation.js";
 import type { ApiError, SummaryResponse } from "../shared/types.js";
 
 const sendJson = (
@@ -43,8 +48,12 @@ const mapError = (error: unknown): { status: number; body: { error: ApiError } }
     return { status: 502, body: errorBody("invalid_summary", message.split(":")[1] ?? message) };
   }
 
-  console.error("summarize failed", message);
-  return { status: 502, body: errorBody("gateway_error", "Gemini request failed") };
+  if (message.startsWith("backchannel:")) {
+    return { status: 502, body: errorBody("gateway_error", `Backchannel failed: ${message.slice(12)}`) };
+  }
+
+  console.error("gateway failed", message);
+  return { status: 502, body: errorBody("gateway_error", "Upstream request failed") };
 };
 
 export const createHandler =
@@ -89,6 +98,23 @@ export const createHandler =
           };
           cache.set(cacheKey, reply);
           sendJson(response, 200, reply);
+        } catch (error) {
+          const mapped = mapError(error);
+          sendJson(response, mapped.status, mapped.body);
+        }
+        return;
+      }
+
+      if (request.method === "POST" && path === "/api/backchannel") {
+        try {
+          const body = await readBody(request);
+          const validated = validateBackchannelRequest(body);
+          if (!validated.ok) {
+            sendJson(response, 400, errorBody("bad_request", validated.error));
+            return;
+          }
+
+          sendJson(response, 200, await requestBackchannel(config, validated.value));
         } catch (error) {
           const mapped = mapError(error);
           sendJson(response, mapped.status, mapped.body);

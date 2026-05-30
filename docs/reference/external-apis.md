@@ -22,3 +22,12 @@ Sources:
 
 - <https://ai.google.dev/gemini-api/docs/structured-output>
 - <https://ai.google.dev/gemini-api/docs/models>
+
+## LM Studio OpenAI Compatibility
+
+LM Studio documents OpenAI-compatible endpoints, including Chat Completions. The app uses this compatibility surface for fast backchannels so the same gateway can target LM Studio or other compatible servers.
+
+Sources:
+
+- <https://lmstudio.ai/docs/app/api/endpoints/openai>
+- <https://lmstudio.ai/docs/developer/rest>

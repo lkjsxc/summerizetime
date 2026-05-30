@@ -1,5 +1,5 @@
 import { err, ok, type Result } from "./result.js";
-import type { MomentSummary, Scores, SummaryRequest } from "./types.js";
+import type { BackchannelRequest, MomentSummary, Scores, SummaryRequest } from "./types.js";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -91,5 +91,43 @@ export const validateSummaryRequest = (
     silenceMs,
     transcript,
     rawCharacterCount,
+  });
+};
+
+const isHttpUrl = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+export const validateBackchannelRequest = (
+  value: unknown,
+): Result<BackchannelRequest, string> => {
+  if (!isRecord(value)) return err("request must be an object");
+
+  const sessionId = value.sessionId;
+  const language = value.language;
+  const transcript = value.transcript;
+  const baseUrl = value.baseUrl;
+  const model = value.model;
+  const apiKey = value.apiKey;
+
+  if (!isNonEmptyString(sessionId)) return err("sessionId is required");
+  if (!isNonEmptyString(language)) return err("language is required");
+  if (!isNonEmptyString(transcript)) return err("transcript is required");
+  if (!isNonEmptyString(baseUrl) || !isHttpUrl(baseUrl)) return err("baseUrl must be http or https");
+  if (!isNonEmptyString(model)) return err("model is required");
+  if (apiKey !== undefined && typeof apiKey !== "string") return err("apiKey must be a string");
+
+  return ok({
+    sessionId,
+    language,
+    transcript,
+    baseUrl,
+    model,
+    apiKey: apiKey || undefined,
   });
 };

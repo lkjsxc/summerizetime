@@ -46,6 +46,7 @@ button:disabled {
 .status,
 .transcript,
 .card,
+.backchannel,
 .failed article {
   background: white;
   border: 1px solid #dfe5dc;
@@ -71,6 +72,28 @@ button:disabled {
 .cards {
   display: grid;
   gap: 14px;
+}
+
+.backchannel {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+
+.backchannel strong {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.backchannel label {
+  display: grid;
+  gap: 4px;
+}
+
+.backchannel input:not([type="checkbox"]) {
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .failed {

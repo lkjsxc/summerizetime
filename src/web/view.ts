@@ -59,6 +59,32 @@ const failedSegments = (state: AppState): string => {
   `;
 };
 
+const backchannelPanel = (state: AppState): string => {
+  const latest = state.backchannels[0]?.text ?? "Listening responses will appear here.";
+
+  return `
+    <section class="backchannel">
+      <div>
+        <strong>${escapeHtml(latest)}</strong>
+        <small>${escapeHtml(state.backchannelMessage)}</small>
+      </div>
+      <label>
+        <input id="backchannel-enabled" type="checkbox" ${state.backchannel.enabled ? "checked" : ""}>
+        Backchannel
+      </label>
+      <label>Endpoint
+        <input id="backchannel-base" value="${escapeHtml(state.backchannel.baseUrl)}">
+      </label>
+      <label>Model
+        <input id="backchannel-model" value="${escapeHtml(state.backchannel.model)}">
+      </label>
+      <label>Key
+        <input id="backchannel-key" type="password" value="${escapeHtml(state.backchannel.apiKey)}">
+      </label>
+    </section>
+  `;
+};
+
 export const render = (state: AppState): void => {
   const root = document.querySelector<HTMLDivElement>("#app");
   if (!root) return;
@@ -85,6 +111,7 @@ export const render = (state: AppState): void => {
         <h1>summerizemoment</h1>
         <p>${escapeHtml(transcript || "Transcript will appear here while listening.")}</p>
       </section>
+      ${backchannelPanel(state)}
       ${failedSegments(state)}
       <section class="cards">
         ${state.summaries.length ? state.summaries.map(summaryCard).join("") : "<p>No moment cards yet.</p>"}

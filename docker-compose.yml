@@ -9,6 +9,8 @@ services:
       PORT: "4173"
     ports:
       - "4173:4173"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - .:/app
       - node_modules:/app/node_modules

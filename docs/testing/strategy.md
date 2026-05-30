@@ -17,6 +17,7 @@
 - request validation,
 - Gemini output validation,
 - route error mapping.
+- OpenAI-compatible backchannel request validation and response parsing.
 
 ## Integration Targets
 

@@ -1,5 +1,5 @@
 import { toSummaryRequest } from "../shared/transcript.js";
-import type { SummaryResponse } from "../shared/types.js";
+import type { BackchannelResponse, SummaryResponse } from "../shared/types.js";
 import type { AppState, ClientSegment } from "./types.js";
 
 export const summarizeSegment = async (
@@ -29,4 +29,29 @@ export const summarizeSegment = async (
   }
 
   return body as SummaryResponse;
+};
+
+export const requestBackchannel = async (
+  state: AppState,
+): Promise<BackchannelResponse> => {
+  const response = await fetch("/api/backchannel", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      sessionId: state.sessionId,
+      language: state.language,
+      transcript: state.currentSegment || state.interimTranscript || state.finalTranscript,
+      baseUrl: state.backchannel.baseUrl,
+      model: state.backchannel.model,
+      apiKey: state.backchannel.apiKey || undefined,
+    }),
+  });
+
+  const body = (await response.json()) as BackchannelResponse | { error: { message: string } };
+  if (!response.ok) {
+    const message = "error" in body ? body.error.message : "Backchannel request failed";
+    throw new Error(message);
+  }
+
+  return body as BackchannelResponse;
 };

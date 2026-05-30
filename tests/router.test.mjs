@@ -3,7 +3,14 @@ import { createServer } from "node:http";
 import test from "node:test";
 import { createHandler } from "../dist/server/router.js";
 
-const config = { port: 0, geminiApiKey: undefined, geminiModel: "test-model" };
+const config = {
+  port: 0,
+  geminiApiKey: undefined,
+  geminiModel: "test-model",
+  backchannelBaseUrl: "http://127.0.0.1:1234/v1",
+  backchannelModel: "auto",
+  backchannelApiKey: undefined,
+};
 
 const validSummary = {
   title: "Check time!",
@@ -43,7 +50,15 @@ test("returns sanitized public config", async () => {
     const body = await response.json();
 
     assert.equal(response.status, 200);
-    assert.deepEqual(body, { model: "test-model", hasGeminiKey: false });
+    assert.deepEqual(body, {
+      model: "test-model",
+      hasGeminiKey: false,
+      backchannel: {
+        baseUrl: "http://127.0.0.1:1234/v1",
+        model: "auto",
+        hasKey: false,
+      },
+    });
   });
 });
 

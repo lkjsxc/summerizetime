@@ -1,4 +1,4 @@
-import type { SummaryResponse } from "../shared/types.js";
+import type { BackchannelResponse, SummaryResponse } from "../shared/types.js";
 
 export type ListeningStatus =
   | "unsupported"
@@ -28,7 +28,18 @@ export type AppState = {
   readonly lastSpeechAtMs: number | undefined;
   readonly segments: readonly ClientSegment[];
   readonly summaries: readonly SummaryResponse[];
+  readonly backchannel: BackchannelSettings;
+  readonly backchannels: readonly BackchannelResponse[];
+  readonly backchannelMessage: string;
   readonly message: string;
+};
+
+export type BackchannelSettings = {
+  readonly enabled: boolean;
+  readonly baseUrl: string;
+  readonly model: string;
+  readonly apiKey: string;
+  readonly intervalMs: number;
 };
 
 export type SpeechEvent =

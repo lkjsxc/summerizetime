@@ -8,6 +8,7 @@ The first screen is the working app, not a marketing page. It includes:
 - language selection,
 - silence threshold control,
 - live transcript,
+- continuous backchannel text from a fast local or remote LLM,
 - queued or active summarization status,
 - moment cards in newest-first order.
 
@@ -20,9 +21,10 @@ The app should work best in Chrome-family browsers because speech recognition su
 1. User starts listening.
 2. Browser emits interim and final transcript changes.
 3. The app records the last speech activity time.
-4. After silence exceeds the threshold, the current unsummarized segment is sealed.
-5. The sealed segment is summarized once.
-6. The card appears without clearing the session transcript.
+4. A fast OpenAI-compatible LLM may produce short backchannels while the user is speaking or briefly pausing.
+5. After silence exceeds the threshold, the current unsummarized segment is sealed.
+6. The sealed segment is summarized once by Gemini.
+7. The card appears without clearing the session transcript.
 
 ## Error States
 

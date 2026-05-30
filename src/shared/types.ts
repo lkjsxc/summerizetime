@@ -35,6 +35,21 @@ export type SummaryResponse = {
   readonly summary: MomentSummary;
 };
 
+export type BackchannelRequest = {
+  readonly sessionId: string;
+  readonly language: string;
+  readonly transcript: string;
+  readonly baseUrl: string;
+  readonly model: string;
+  readonly apiKey?: string;
+};
+
+export type BackchannelResponse = {
+  readonly text: string;
+  readonly model: string;
+  readonly receivedAt: string;
+};
+
 export type ApiErrorCode =
   | "bad_request"
   | "missing_config"
