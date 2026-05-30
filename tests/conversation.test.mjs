@@ -47,9 +47,9 @@ test("seals interim speech after silence", () => {
     atMs: 1000,
   });
 
-  assert.equal(isSilenceReady(state, 11_000), true);
+  assert.equal(isSilenceReady(state, 16_000), true);
 
-  const sealed = sealSegment(state, 11_000);
+  const sealed = sealSegment(state, 16_000);
   assert.equal(sealed.segments.length, 1);
   assert.equal(sealed.segments[0].text, "まだ確定していない発話です");
 });
@@ -85,7 +85,7 @@ test("keeps listening while sealing a segment for summary", () => {
     isFinal: true,
     atMs: 1000,
   });
-  const sealed = sealSegment(state, 11_000);
+  const sealed = sealSegment(state, 16_000);
 
   assert.equal(sealed.status, "listening");
   assert.equal(sealed.segments.length, 1);

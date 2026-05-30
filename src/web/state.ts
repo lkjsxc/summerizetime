@@ -18,7 +18,7 @@ export const initialState = (supported: boolean): AppState => ({
   lastActivityAtMs: Date.now(),
   status: supported ? "idle" : "unsupported",
   language: "ja-JP",
-  silenceMs: 10_000,
+  silenceMs: 15_000,
   finalTranscript: "",
   interimTranscript: "",
   currentSegment: "",

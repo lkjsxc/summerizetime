@@ -89,7 +89,7 @@ const fallbackSummary = (): string => `
   <article class="card summary empty-summary">
     <header><span>要約</span><small>沈黙を検知して生成</small></header>
     <h2>まだ要約はありません。</h2>
-    <p>10秒の沈黙後、AI Studio 側で会話の意味を整理します。</p>
+    <p>15秒の沈黙後、AI Studio 側で会話の意味を整理します。</p>
   </article>
 `;
 
