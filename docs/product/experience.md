@@ -7,12 +7,12 @@ The first screen is a dark live-session dashboard, not a marketing page. It incl
 - a microphone start or stop control,
 - language selection,
 - silence threshold control,
-- live transcript,
-- continuous backchannel text from a fast local or remote LLM,
+- a chat-style conversation log between the user and AI,
+- continuous backchannel messages from a fast local or remote LLM,
 - queued or active summarization status,
 - moment cards in newest-first order.
 
-The layout uses a left navigation rail, a top session status bar, and dense operational cards so an AI agent can inspect the whole session state at once.
+The layout has no navigation rail. The first screen is the live session itself, with a top session status bar and dense operational cards so an AI agent can inspect the whole session state at once.
 
 ## Browser Support
 
@@ -24,9 +24,12 @@ The app should work best in Chrome-family browsers because speech recognition su
 2. Browser emits interim and final transcript changes.
 3. The app records the last speech activity time.
 4. A fast OpenAI-compatible LLM may produce short backchannels while the user is speaking or briefly pausing.
-5. After silence exceeds the threshold, the current unsummarized segment is sealed.
-6. The sealed segment is summarized once by Gemini.
-7. The card appears without clearing the session transcript.
+5. Released backchannels become assistant chat messages.
+6. User speech after an assistant chat message starts a new user chat message.
+7. After silence exceeds the threshold, the current unsummarized segment is sealed.
+8. If the browser leaves the latest phrase as interim text, the silence seal still includes it.
+9. The sealed segment is summarized once by Gemini.
+10. The card appears without clearing the session conversation.
 
 ## Error States
 

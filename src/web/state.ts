@@ -1,4 +1,5 @@
 import { normalizeTranscript } from "../shared/transcript.js";
+import type { BackchannelResponse } from "../shared/types.js";
 import type {
   AppState,
   BackchannelSettings,
@@ -20,6 +21,8 @@ export const initialState = (supported: boolean): AppState => ({
   currentSegment: "",
   segmentStartedAtMs: undefined,
   lastSpeechAtMs: undefined,
+  activeUserMessageId: undefined,
+  chatMessages: [],
   segments: [],
   summaries: [],
   backchannel: {
@@ -61,14 +64,57 @@ export const setBackchannel = (
   backchannel: { ...state.backchannel, ...patch },
 });
 
+export const addAssistantMessage = (
+  state: AppState,
+  reply: BackchannelResponse,
+): AppState => ({
+  ...state,
+  activeUserMessageId: undefined,
+  chatMessages: [...state.chatMessages, {
+    messageId: reply.id,
+    role: "assistant" as const,
+    text: reply.text,
+    atMs: Date.parse(reply.receivedAt),
+  }].slice(-60),
+});
+
+const updateUserMessage = (
+  state: AppState,
+  messageId: string,
+  text: string,
+  atMs: number,
+  isFinal: boolean,
+): AppState["chatMessages"] => {
+  const exists = state.chatMessages.some((item) => item.messageId === messageId);
+  if (!exists) {
+    return [...state.chatMessages, {
+      messageId,
+      role: "user",
+      text: isFinal ? text : "",
+      draftText: isFinal ? undefined : text,
+      atMs,
+    }];
+  }
+
+  return state.chatMessages.map((item) => {
+    if (item.messageId !== messageId || item.role !== "user") return item;
+    return isFinal
+      ? { ...item, text: normalizeTranscript(`${item.text} ${text}`), draftText: undefined, atMs }
+      : { ...item, draftText: text, atMs };
+  });
+};
+
 export const applySpeechEvent = (state: AppState, event: SpeechEvent): AppState => {
   if (event.type === "error") return setStatus(state, "error", event.message);
 
   const text = normalizeTranscript(event.text);
   if (!text) return state;
+  const messageId = state.activeUserMessageId ?? createId("user");
 
   const base = {
     ...state,
+    activeUserMessageId: messageId,
+    chatMessages: updateUserMessage(state, messageId, text, event.atMs, event.isFinal),
     segmentStartedAtMs: state.segmentStartedAtMs ?? event.atMs,
     lastSpeechAtMs: event.atMs,
     message: "Listening",
@@ -85,9 +131,15 @@ export const applySpeechEvent = (state: AppState, event: SpeechEvent): AppState 
 };
 
 export const sealSegment = (state: AppState, atMs: number, minimum = 8): AppState => {
-  const text = normalizeTranscript(state.currentSegment);
+  const text = normalizeTranscript(`${state.currentSegment} ${state.interimTranscript}`);
   if (!state.lastSpeechAtMs || text.length < minimum) {
-    return { ...state, currentSegment: "", interimTranscript: "", segmentStartedAtMs: undefined };
+    return {
+      ...state,
+      activeUserMessageId: undefined,
+      currentSegment: "",
+      interimTranscript: "",
+      segmentStartedAtMs: undefined,
+    };
   }
 
   const segment: ClientSegment = {
@@ -104,6 +156,7 @@ export const sealSegment = (state: AppState, atMs: number, minimum = 8): AppStat
     interimTranscript: "",
     segmentStartedAtMs: undefined,
     lastSpeechAtMs: undefined,
+    activeUserMessageId: undefined,
     segments: [...state.segments, segment],
     status: "summarizing",
     message: "Summarizing latest moment",

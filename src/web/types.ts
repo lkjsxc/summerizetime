@@ -16,6 +16,14 @@ export type ClientSegment = {
   readonly error?: string;
 };
 
+export type ChatMessage = {
+  readonly messageId: string;
+  readonly role: "user" | "assistant";
+  readonly text: string;
+  readonly draftText?: string;
+  readonly atMs: number;
+};
+
 export type AppState = {
   readonly sessionId: string;
   readonly status: ListeningStatus;
@@ -26,6 +34,8 @@ export type AppState = {
   readonly currentSegment: string;
   readonly segmentStartedAtMs: number | undefined;
   readonly lastSpeechAtMs: number | undefined;
+  readonly activeUserMessageId: string | undefined;
+  readonly chatMessages: readonly ChatMessage[];
   readonly segments: readonly ClientSegment[];
   readonly summaries: readonly SummaryResponse[];
   readonly backchannel: BackchannelSettings;

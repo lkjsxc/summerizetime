@@ -4,6 +4,7 @@ import { isSilenceReady } from "./silence.js";
 import { createSpeechController, supportsSpeechRecognition } from "./speech.js";
 import {
   applySpeechEvent,
+  addAssistantMessage,
   initialState,
   sealSegment,
   setLanguage,
@@ -20,10 +21,18 @@ let controller: ReturnType<typeof createSpeechController> | undefined;
 let backchannelInFlight = 0;
 let lastBackchannelAtMs = 0;
 
+const scrollConversationToLatest = (): void => {
+  requestAnimationFrame(() => {
+    const feed = document.querySelector<HTMLElement>(".conversation-feed");
+    if (feed) feed.scrollTop = feed.scrollHeight;
+  });
+};
+
 const commit = (next: AppState): void => {
   state = next;
   render(state);
   bind();
+  scrollConversationToLatest();
 };
 
 const submitPending = async (): Promise<void> => {
@@ -91,10 +100,11 @@ const submitBackchannel = async (): Promise<void> => {
 const releaseBackchannel = (): void => {
   const [next, ...rest] = state.backchannelQueue;
   if (!next) return;
+  const withAssistant = addAssistantMessage(state, next);
 
   commit({
-    ...state,
-    backchannels: [next, ...state.backchannels].slice(0, 24),
+    ...withAssistant,
+    backchannels: [next, ...withAssistant.backchannels].slice(0, 24),
     backchannelQueue: rest,
     backchannelMessage: `${rest.length} ready`,
   });

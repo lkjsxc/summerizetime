@@ -62,26 +62,25 @@ const failedSegments = (state: AppState): string => {
     .join("")}</section>`;
 };
 
-const chatPanel = (state: AppState, transcript: string): string => {
-  const userParts = transcript ? transcript.match(/.{1,46}/g) ?? [] : [];
-  const userItems = userParts.slice(-5).map((part, index) => ({
-    role: "user",
-    text: part,
-    time: `00:${String(index * 8 + 18).padStart(2, "0")}`,
-  }));
-  const aiItems = state.backchannels.slice(0, 8).map((item) => ({
-    role: "assistant",
-    text: item.text,
-    time: new Date(item.receivedAt).toLocaleTimeString(),
-  }));
-  const rows = [...userItems, ...aiItems].slice(-10);
+const chatText = (message: AppState["chatMessages"][number]): string =>
+  [message.text, message.draftText].filter(Boolean).join(" ");
+
+const chatPanel = (state: AppState): string => {
+  const rows = state.chatMessages
+    .map((message) => ({
+      ...message,
+      text: chatText(message),
+      time: new Date(message.atMs).toLocaleTimeString(),
+    }))
+    .filter((message) => message.text.trim().length > 0)
+    .slice(-18);
 
   return `
     <article class="card transcript-card conversation-card">
       <header><span>沈黙のない会話</span><small>${escapeHtml(state.backchannelMessage)}</small></header>
-      <div class="conversation-feed">
-        ${rows.length ? rows.map((row) => `
-          <p class="bubble ${row.role}">
+      <div class="conversation-feed" aria-live="polite">
+        ${rows.length ? rows.map((row, index) => `
+          <p class="bubble ${row.role}" ${index === rows.length - 1 ? "data-latest=\"true\"" : ""}>
             <small>${row.role === "user" ? "You" : "AI"} · ${escapeHtml(row.time)}</small>
             <span>${escapeHtml(row.text)}</span>
           </p>`).join("") : "<p class=\"bubble empty\"><span>話し始めると、ユーザーとAIの会話がここに流れます。</span></p>"}
@@ -109,7 +108,6 @@ export const render = (state: AppState): void => {
   if (!root) return;
   const listening = state.status === "listening";
   const disabled = state.status === "unsupported";
-  const transcript = [state.finalTranscript, state.interimTranscript].filter(Boolean).join(" ");
   const latestSummary = state.summaries[0];
 
   root.innerHTML = `
@@ -133,7 +131,7 @@ export const render = (state: AppState): void => {
             </div>
           </article>
           <article class="card silence-card"><header><span>沈黙検知</span><small>約10秒で要約</small></header><div class="ring"><strong>${Math.round(state.silenceMs / 1000)}s</strong><span>沈黙まで</span></div></article>
-          ${chatPanel(state, transcript)}
+          ${chatPanel(state)}
           ${backchannelPanel(state)}
           ${latestSummary ? summaryCard(latestSummary) : fallbackSummary()}
           <article class="card meter-card"><header><span>感情・温度メーター</span><small>推移</small></header><div class="mood"><strong>☺</strong><span>ややあたたかい</span><b>72/100</b></div><div class="line-chart"></div></article>

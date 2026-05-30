@@ -17,6 +17,12 @@
   gap: 14px;
   max-height: 326px;
   overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.conversation-feed::-webkit-scrollbar {
+  display: none;
 }
 
 .bubble {
