@@ -30,7 +30,12 @@ test("requests one OpenAI-compatible backchannel", async () => {
     request.on("data", (chunk) => {
       const body = JSON.parse(String(chunk));
       assert.equal(body.max_tokens, 256);
-      assert.equal(body.temperature, 0.45);
+      assert.equal(body.temperature, 0.7);
+      assert.equal(body.presence_penalty, 0.35);
+      assert.equal(body.messages[0].content.includes("zero-shot"), true);
+      assert.equal(body.messages[0].content.includes("such as"), false);
+      assert.equal(body.messages[1].content.includes("Recent turns:"), true);
+      assert.equal(body.messages[1].content.includes("USER: 前の話"), true);
     });
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify({ choices: [{ message: { content: "うん、聞いてるよ" } }] }));
@@ -39,6 +44,7 @@ test("requests one OpenAI-compatible backchannel", async () => {
       sessionId: "s",
       language: "ja-JP",
       transcript: "今日は話しています",
+      recentMessages: [{ role: "user", text: "前の話" }],
       baseUrl,
       model: "fast-listener",
     });
@@ -121,5 +127,23 @@ test("uses topic names instead of copying complaint wording", async () => {
 
     assert.equal(result.text.includes("という点"), false);
     assert.ok(result.text.includes("返答の自然さ"));
+  });
+});
+
+test("does not use old discomfort fallback wording", async () => {
+  await withChatServer((_request, response) => {
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify({ choices: [{ message: { content: "" } }] }));
+  }, async (baseUrl) => {
+    const result = await requestBackchannel(config, {
+      sessionId: "s",
+      language: "ja-JP",
+      transcript: "話の流れをまともに認識せず定型文なのでzero-shotにしたいです",
+      baseUrl,
+      model: "fast-listener",
+    });
+
+    assert.equal(result.text.includes("違和感"), false);
+    assert.ok(result.text.includes("直前の意図"));
   });
 });

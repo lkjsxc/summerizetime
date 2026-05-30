@@ -1,5 +1,5 @@
 import { err, ok, type Result } from "./result.js";
-import type { BackchannelRequest, MomentSummary, Scores, SummaryRequest } from "./types.js";
+import type { BackchannelRequest, BackchannelTurn, MomentSummary, Scores, SummaryRequest } from "./types.js";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -114,6 +114,7 @@ export const validateBackchannelRequest = (
   const baseUrl = value.baseUrl;
   const model = value.model;
   const apiKey = value.apiKey;
+  const recentMessages = value.recentMessages;
 
   if (!isNonEmptyString(sessionId)) return err("sessionId is required");
   if (!isNonEmptyString(language)) return err("language is required");
@@ -121,13 +122,22 @@ export const validateBackchannelRequest = (
   if (!isNonEmptyString(baseUrl) || !isHttpUrl(baseUrl)) return err("baseUrl must be http or https");
   if (!isNonEmptyString(model)) return err("model is required");
   if (apiKey !== undefined && typeof apiKey !== "string") return err("apiKey must be a string");
+  if (recentMessages !== undefined && !Array.isArray(recentMessages)) {
+    return err("recentMessages must be an array");
+  }
 
   return ok({
     sessionId,
     language,
     transcript,
+    recentMessages: recentMessages?.filter(isBackchannelTurn).slice(-10),
     baseUrl,
     model,
     apiKey: apiKey || undefined,
   });
 };
+
+const isBackchannelTurn = (value: unknown): value is BackchannelTurn =>
+  isRecord(value) &&
+  (value.role === "user" || value.role === "assistant") &&
+  isNonEmptyString(value.text);

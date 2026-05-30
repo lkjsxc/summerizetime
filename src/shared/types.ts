@@ -39,9 +39,15 @@ export type BackchannelRequest = {
   readonly sessionId: string;
   readonly language: string;
   readonly transcript: string;
+  readonly recentMessages?: readonly BackchannelTurn[];
   readonly baseUrl: string;
   readonly model: string;
   readonly apiKey?: string;
+};
+
+export type BackchannelTurn = {
+  readonly role: "user" | "assistant";
+  readonly text: string;
 };
 
 export type BackchannelResponse = {

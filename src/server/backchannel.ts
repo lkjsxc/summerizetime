@@ -59,11 +59,14 @@ const hashText = (value: string): number =>
 
 const fallbackBackchannel = (input: string): string => {
   const topic = extractTopic(input) || "その話";
+  if (/zero-shot|few-shot|定型文|話の流れ/.test(input)) {
+    return "そうだね、型の相槌より直前の意図を拾う反応に寄せたいね。";
+  }
   const options = [
-    `なるほど、${topic}の違和感はたしかに体験を左右しそう。`,
-    `うん、${topic}は今の流れだとかなり大事なところだね。`,
-    `そっか、${topic}が自然に見えるかで印象が変わりそう。`,
-    `聞いてるよ、${topic}の調整はもう少し詰める価値がありそう。`,
+    `${topic}は、実際に使ったときの自然さで判断したいところだね。`,
+    `いまの流れなら、${topic}を先に整えるのが効きそう。`,
+    `${topic}が変わると、会話の手触りもかなり変わりそうだね。`,
+    `そこは急がず、${topic}が自然に続く形まで詰めたいね。`,
   ];
   return options[hashText(input) % options.length] ?? options[0];
 };
@@ -73,13 +76,30 @@ const weakBackchannel = (value: string): boolean =>
 
 const prompt = (language: string): string =>
   [
-    `You are a fast ${language} listener.`,
-    "Reply with one warm, specific listener response in Japanese.",
-    "Use 28 to 70 Japanese characters and vary the wording each time.",
-    "React to a concrete topic from the latest speech; do not merely mirror it.",
-    "Never use: という点が気になっているんだね, もう少し聞かせて.",
-    "Output only the response.",
+    `You are a real-time ${language} conversation partner.`,
+    "This is a zero-shot task: infer the next listener response only from the supplied conversation.",
+    "Do not use examples, stock phrases, templates, labels, summaries, or meta commentary.",
+    "Respond to the speaker's current intention, frustration, discovery, or request.",
+    "Write one natural Japanese sentence that helps the speaker continue.",
+    "Do not repeat earlier assistant wording or merely paraphrase the final noun phrase.",
+    "Output only that sentence.",
   ].join(" ");
+
+const userContent = (request: BackchannelRequest): string => {
+  const turns = request.recentMessages?.slice(-8).map((turn) =>
+    `${turn.role === "user" ? "USER" : "AI"}: ${turn.text.slice(-220)}`,
+  ).join("\n") || "No previous turns.";
+  return [
+    "Recent turns:",
+    turns,
+    "",
+    "Current user speech:",
+    request.transcript.slice(-900),
+    "",
+    "Write the next listener response now.",
+    "Constraints: one sentence, 25-75 Japanese characters, concrete to this conversation, no question unless essential.",
+  ].join("\n");
+};
 
 const resolveModel = async (
   baseUrl: string,
@@ -122,9 +142,11 @@ export const requestBackchannel = async (
           model,
           messages: [
             { role: "system", content: prompt(request.language) },
-            { role: "user", content: request.transcript.slice(-800) },
+            { role: "user", content: userContent(request) },
           ],
-          temperature: 0.45,
+          temperature: 0.7,
+          presence_penalty: 0.35,
+          frequency_penalty: 0.35,
           max_tokens: 256,
           stream: false,
         }),

@@ -2,6 +2,9 @@ import { toSummaryRequest } from "../shared/transcript.js";
 import type { BackchannelResponse, SummaryResponse } from "../shared/types.js";
 import type { AppState, ClientSegment } from "./types.js";
 
+const messageText = (message: AppState["chatMessages"][number]): string =>
+  [message.text, message.draftText].filter(Boolean).join(" ").trim();
+
 export const summarizeSegment = async (
   state: AppState,
   segment: ClientSegment,
@@ -41,6 +44,10 @@ export const requestBackchannel = async (
       sessionId: state.sessionId,
       language: state.language,
       transcript: state.currentSegment || state.interimTranscript || state.finalTranscript,
+      recentMessages: state.chatMessages.slice(-8).map((message) => ({
+        role: message.role,
+        text: messageText(message),
+      })).filter((message) => message.text.length > 0),
       baseUrl: state.backchannel.baseUrl,
       model: state.backchannel.model,
       apiKey: state.backchannel.apiKey || undefined,
