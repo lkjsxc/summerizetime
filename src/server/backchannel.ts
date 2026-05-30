@@ -60,19 +60,21 @@ const hashText = (value: string): number =>
 const fallbackBackchannel = (input: string): string => {
   const topic = extractTopic(input) || "その話";
   if (/zero-shot|few-shot|定型文|話の流れ/.test(input)) {
-    return "そうだね、型の相槌より直前の意図を拾う反応に寄せたいね。";
+    return "はい、型ではなく直前の意図を拾う反応に寄せたいですね。";
   }
   const options = [
-    `${topic}は、実際に使ったときの自然さで判断したいところだね。`,
-    `いまの流れなら、${topic}を先に整えるのが効きそう。`,
-    `${topic}が変わると、会話の手触りもかなり変わりそうだね。`,
-    `そこは急がず、${topic}が自然に続く形まで詰めたいね。`,
+    `${topic}は、実際に使ったときの自然さで判断したいところですね。`,
+    `いまの流れなら、${topic}を先に整えるのが良さそうです。`,
+    `${topic}が変わると、会話の手触りもかなり変わりそうですね。`,
+    `そこは急がず、${topic}が自然に続く形まで詰めたいですね。`,
   ];
   return options[hashText(input) % options.length] ?? options[0];
 };
 
 const weakBackchannel = (value: string): boolean =>
-  /という点が気になって|もう少し聞かせて|^うん$|^なるほど$|^そっか$/.test(value);
+  /という点が気になって|もう少し聞かせて|^うん$|^なるほど$|^そっか$/.test(value) ||
+  /^(うん|そっか)[、,]/.test(value) ||
+  /(だね|たいね|聞いてるよ)[。.!！]?$/.test(value);
 
 const prompt = (language: string): string =>
   [
@@ -80,7 +82,9 @@ const prompt = (language: string): string =>
     "This is a zero-shot task: infer the next listener response only from the supplied conversation.",
     "Do not use examples, stock phrases, templates, labels, summaries, or meta commentary.",
     "Respond to the speaker's current intention, frustration, discovery, or request.",
-    "Write one natural Japanese sentence that helps the speaker continue.",
+    "Write one natural Japanese polite sentence that helps the speaker continue.",
+    "Use 丁寧語. Preferred endings: です, ます, ですね, or ください.",
+    "Do not use casual endings: だね, だよ, しよう, 聞いてるよ, うん, or そっか.",
     "Do not repeat earlier assistant wording or merely paraphrase the final noun phrase.",
     "Output only that sentence.",
   ].join(" ");
@@ -97,7 +101,7 @@ const userContent = (request: BackchannelRequest): string => {
     request.transcript.slice(-900),
     "",
     "Write the next listener response now.",
-    "Constraints: one sentence, 25-75 Japanese characters, concrete to this conversation, no question unless essential.",
+    "Constraints: one sentence, 25-75 Japanese characters, polite Japanese, concrete to this conversation, no question unless essential.",
   ].join("\n");
 };
 

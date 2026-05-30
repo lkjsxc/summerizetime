@@ -32,6 +32,7 @@ Use `auto` as the model value to ask the endpoint for `/models` and use the firs
 - Use a zero-shot instruction: do not provide example replies or template phrases in the prompt.
 - Send recent user and assistant turns with the current speech so the model can respond to the flow.
 - Avoid formulaic mirroring such as `という点が気になっているんだね`.
+- Use polite Japanese listener responses. Avoid casual endings such as `だね`, `だよ`, and bare `うん`.
 - If the local model returns empty or repetitive text, use a varied deterministic fallback based on the latest speech topic.
 - Keep requests small and release at most one visible response every two seconds.
 - Release queued responses only after a short speech gap, so the app sounds like it is filling silence rather than interrupting.

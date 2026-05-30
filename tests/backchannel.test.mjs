@@ -33,12 +33,14 @@ test("requests one OpenAI-compatible backchannel", async () => {
       assert.equal(body.temperature, 0.7);
       assert.equal(body.presence_penalty, 0.35);
       assert.equal(body.messages[0].content.includes("zero-shot"), true);
+      assert.equal(body.messages[0].content.includes("polite"), true);
+      assert.equal(body.messages[0].content.includes("丁寧語"), true);
       assert.equal(body.messages[0].content.includes("such as"), false);
       assert.equal(body.messages[1].content.includes("Recent turns:"), true);
       assert.equal(body.messages[1].content.includes("USER: 前の話"), true);
     });
     response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify({ choices: [{ message: { content: "うん、聞いてるよ" } }] }));
+    response.end(JSON.stringify({ choices: [{ message: { content: "はい、その流れは自然に続けやすいですね。" } }] }));
   }, async (baseUrl) => {
     const result = await requestBackchannel(config, {
       sessionId: "s",
@@ -49,7 +51,7 @@ test("requests one OpenAI-compatible backchannel", async () => {
       model: "fast-listener",
     });
 
-    assert.equal(result.text, "うん、聞いてるよ");
+    assert.equal(result.text, "はい、その流れは自然に続けやすいですね。");
     assert.equal(result.model, "fast-listener");
   });
 });
@@ -79,7 +81,7 @@ test("resolves auto model from OpenAI-compatible models endpoint", async () => {
       return;
     }
 
-    response.end(JSON.stringify({ choices: [{ message: { content: "なるほど、その流れは自然に進んでいるね。" } }] }));
+    response.end(JSON.stringify({ choices: [{ message: { content: "なるほど、その流れは自然に進んでいますね。" } }] }));
   }, async (baseUrl) => {
     const result = await requestBackchannel(config, {
       sessionId: "s",
@@ -90,7 +92,25 @@ test("resolves auto model from OpenAI-compatible models endpoint", async () => {
     });
 
     assert.equal(result.model, "loaded-model");
-    assert.equal(result.text, "なるほど、その流れは自然に進んでいるね。");
+    assert.equal(result.text, "なるほど、その流れは自然に進んでいますね。");
+  });
+});
+
+test("replaces casual listener wording with polite wording", async () => {
+  await withChatServer((_request, response) => {
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify({ choices: [{ message: { content: "うん、聞いてるよ" } }] }));
+  }, async (baseUrl) => {
+    const result = await requestBackchannel(config, {
+      sessionId: "s",
+      language: "ja-JP",
+      transcript: "今日は話しています",
+      baseUrl,
+      model: "fast-listener",
+    });
+
+    assert.equal(result.text.includes("聞いてるよ"), false);
+    assert.ok(/です|ます|ですね|ください/.test(result.text));
   });
 });
 
@@ -145,5 +165,6 @@ test("does not use old discomfort fallback wording", async () => {
 
     assert.equal(result.text.includes("違和感"), false);
     assert.ok(result.text.includes("直前の意図"));
+    assert.ok(result.text.endsWith("ですね。"));
   });
 });

@@ -10,7 +10,7 @@ The first screen is a dark live-session dashboard, not a marketing page. It incl
 - a live silence countdown,
 - a microphone volume waveform with horizontal time,
 - a chat-style conversation log between the user and AI,
-- continuous backchannel messages from a fast local or remote LLM,
+- continuous polite backchannel messages from a fast local or remote LLM,
 - queued or active summarization status,
 - moment cards in newest-first order.
 
