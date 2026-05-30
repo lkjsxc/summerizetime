@@ -123,7 +123,7 @@ export const render = (state: AppState): void => {
       </section>
       <section class="status ${state.status}">${state.message}</section>
       <section class="transcript">
-        <h1>summerizemoment</h1>
+        <h1>non-silence-summerizer</h1>
         <p>${escapeHtml(transcript || "Transcript will appear here while listening.")}</p>
       </section>
       ${backchannelPanel(state)}

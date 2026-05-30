@@ -10,5 +10,5 @@ const server = createServer((request, response) => {
 });
 
 server.listen(config.port, () => {
-  console.log(`summerizemoment listening on http://localhost:${config.port}`);
+  console.log(`non-silence-summerizer listening on http://localhost:${config.port}`);
 });

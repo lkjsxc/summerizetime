@@ -1,6 +1,6 @@
-# summerizemoment
+# non-silence-summerizer
 
-`summerizemoment` is a local-first browser app for turning spoken moments into compact summary cards.
+`non-silence-summerizer` is a local-first browser app for filling short speech gaps with fast LLM backchannels, then summarizing longer silence-delimited moments.
 
 The browser owns microphone capture through the Web Speech API. The server owns Gemini calls so the API key never reaches browser code. Silence ends the current speech segment, and only that unsummarized segment is sent for summarization.
 
