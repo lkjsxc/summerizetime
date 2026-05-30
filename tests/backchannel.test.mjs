@@ -27,6 +27,11 @@ const withChatServer = async (handler, run) => {
 test("requests one OpenAI-compatible backchannel", async () => {
   await withChatServer((request, response) => {
     assert.equal(request.url, "/v1/chat/completions");
+    request.on("data", (chunk) => {
+      const body = JSON.parse(String(chunk));
+      assert.equal(body.max_tokens, 256);
+      assert.equal(body.temperature, 0.2);
+    });
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify({ choices: [{ message: { content: "うん、聞いてるよ" } }] }));
   }, async (baseUrl) => {

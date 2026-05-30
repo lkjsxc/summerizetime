@@ -80,10 +80,33 @@ button:disabled {
   grid-template-columns: 1fr;
 }
 
-.backchannel strong {
+.chat-log {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.chat {
+  margin: 0;
+}
+
+.chat span {
+  background: #e8f3ed;
+  display: inline-block;
+  font-size: 22px;
+  padding: 8px 12px;
+}
+
+.chat small {
+  color: #69736d;
   display: block;
-  font-size: 28px;
-  margin-bottom: 4px;
+  margin-top: 2px;
+}
+
+.chat.empty {
+  color: #69736d;
 }
 
 .backchannel label {

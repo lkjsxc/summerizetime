@@ -60,14 +60,23 @@ const failedSegments = (state: AppState): string => {
 };
 
 const backchannelPanel = (state: AppState): string => {
-  const latest = state.backchannels[0]?.text ?? "Listening responses will appear here.";
+  const messages = state.backchannels
+    .map(
+      (item) => `
+        <p class="chat assistant">
+          <span>${escapeHtml(item.text)}</span>
+          <small>${new Date(item.receivedAt).toLocaleTimeString()}</small>
+        </p>
+      `,
+    )
+    .join("");
 
   return `
     <section class="backchannel">
-      <div>
-        <strong>${escapeHtml(latest)}</strong>
-        <small>${escapeHtml(state.backchannelMessage)}</small>
+      <div class="chat-log">
+        ${messages || "<p class=\"chat empty\">相槌がここに流れます。</p>"}
       </div>
+      <small>${escapeHtml(state.backchannelMessage)}</small>
       <label>
         <input id="backchannel-enabled" type="checkbox" ${state.backchannel.enabled ? "checked" : ""}>
         Backchannel
@@ -80,6 +89,12 @@ const backchannelPanel = (state: AppState): string => {
       </label>
       <label>Key
         <input id="backchannel-key" type="password" value="${escapeHtml(state.backchannel.apiKey)}">
+      </label>
+      <label>Parallel
+        <input id="backchannel-parallel" type="number" min="1" max="6" value="${state.backchannel.maxParallel}">
+      </label>
+      <label>Speak gap
+        <input id="backchannel-gap" type="number" min="200" max="3000" step="100" value="${state.backchannel.speakAfterMs}">
       </label>
     </section>
   `;

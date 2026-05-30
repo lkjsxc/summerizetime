@@ -7,3 +7,15 @@ export const isBackchannelReady = (state: AppState, nowMs: number): boolean => {
 
   return state.status === "listening" && state.backchannel.enabled && hasSpeech && insideSilenceWindow;
 };
+
+export const backchannelContext = (state: AppState): string =>
+  [state.currentSegment, state.interimTranscript, state.finalTranscript]
+    .filter(Boolean)
+    .join(" ")
+    .slice(-900);
+
+export const shouldReleaseBackchannel = (state: AppState, nowMs: number): boolean =>
+  isBackchannelReady(state, nowMs) &&
+  state.backchannelQueue.length > 0 &&
+  state.lastSpeechAtMs !== undefined &&
+  nowMs - state.lastSpeechAtMs >= state.backchannel.speakAfterMs;

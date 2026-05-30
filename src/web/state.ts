@@ -27,9 +27,12 @@ export const initialState = (supported: boolean): AppState => ({
     baseUrl: "http://host.docker.internal:1234/v1",
     model: "auto",
     apiKey: "",
-    intervalMs: 1100,
+    intervalMs: 350,
+    maxParallel: 3,
+    speakAfterMs: 700,
   },
   backchannels: [],
+  backchannelQueue: [],
   backchannelMessage: "Backchannel ready",
   message: supported ? "Ready" : "Speech recognition is unavailable in this browser.",
 });

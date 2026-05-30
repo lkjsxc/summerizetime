@@ -1,5 +1,5 @@
 import { requestBackchannel, summarizeSegment } from "./api.js";
-import { isBackchannelReady } from "./backchannel.js";
+import { backchannelContext, isBackchannelReady, shouldReleaseBackchannel } from "./backchannel.js";
 import { isSilenceReady } from "./silence.js";
 import { createSpeechController, supportsSpeechRecognition } from "./speech.js";
 import {
@@ -17,7 +17,7 @@ import { render } from "./view.js";
 
 let state: AppState = initialState(supportsSpeechRecognition());
 let controller: ReturnType<typeof createSpeechController> | undefined;
-let backchannelInFlight = false;
+let backchannelInFlight = 0;
 let lastBackchannelAtMs = 0;
 
 const commit = (next: AppState): void => {
@@ -68,22 +68,36 @@ const loadPublicConfig = async (): Promise<void> => {
 };
 
 const submitBackchannel = async (): Promise<void> => {
-  if (backchannelInFlight) return;
-  backchannelInFlight = true;
+  if (backchannelInFlight >= state.backchannel.maxParallel) return;
+  const context = backchannelContext(state);
+  if (!context) return;
+  backchannelInFlight += 1;
 
   try {
-    const reply = await requestBackchannel(state);
+    const reply = await requestBackchannel({ ...state, currentSegment: context });
     commit({
       ...state,
-      backchannels: [reply, ...state.backchannels].slice(0, 12),
-      backchannelMessage: `Backchannel from ${reply.model}`,
+      backchannelQueue: [...state.backchannelQueue, reply].slice(-8),
+      backchannelMessage: `${state.backchannelQueue.length + 1} ready`,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Backchannel failed";
     commit({ ...state, backchannelMessage: message });
   } finally {
-    backchannelInFlight = false;
+    backchannelInFlight -= 1;
   }
+};
+
+const releaseBackchannel = (): void => {
+  const [next, ...rest] = state.backchannelQueue;
+  if (!next) return;
+
+  commit({
+    ...state,
+    backchannels: [next, ...state.backchannels].slice(0, 24),
+    backchannelQueue: rest,
+    backchannelMessage: `${rest.length} ready`,
+  });
 };
 
 const start = (): void => {
@@ -131,6 +145,14 @@ const bind = (): void => {
     commit(setBackchannel(state, { apiKey: (event.target as HTMLInputElement).value }));
   });
 
+  document.querySelector("#backchannel-parallel")?.addEventListener("change", (event) => {
+    commit(setBackchannel(state, { maxParallel: Number((event.target as HTMLInputElement).value) }));
+  });
+
+  document.querySelector("#backchannel-gap")?.addEventListener("change", (event) => {
+    commit(setBackchannel(state, { speakAfterMs: Number((event.target as HTMLInputElement).value) }));
+  });
+
   document.querySelectorAll<HTMLButtonElement>("[data-retry]").forEach((button) => {
     button.addEventListener("click", () => retry(button.dataset.retry ?? ""));
   });
@@ -150,6 +172,10 @@ setInterval(() => {
   lastBackchannelAtMs = now;
   void submitBackchannel();
 }, 200);
+
+setInterval(() => {
+  if (shouldReleaseBackchannel(state, Date.now())) releaseBackchannel();
+}, 120);
 
 commit(state);
 void loadPublicConfig();

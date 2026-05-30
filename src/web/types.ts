@@ -30,6 +30,7 @@ export type AppState = {
   readonly summaries: readonly SummaryResponse[];
   readonly backchannel: BackchannelSettings;
   readonly backchannels: readonly BackchannelResponse[];
+  readonly backchannelQueue: readonly BackchannelResponse[];
   readonly backchannelMessage: string;
   readonly message: string;
 };
@@ -40,6 +41,8 @@ export type BackchannelSettings = {
   readonly model: string;
   readonly apiKey: string;
   readonly intervalMs: number;
+  readonly maxParallel: number;
+  readonly speakAfterMs: number;
 };
 
 export type SpeechEvent =

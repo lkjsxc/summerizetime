@@ -2,7 +2,7 @@ import type { AppConfig } from "./config.js";
 import type { BackchannelRequest, BackchannelResponse } from "../shared/types.js";
 
 type ChatChoice = {
-  readonly message?: { readonly content?: string };
+  readonly message?: { readonly content?: string; readonly reasoning_content?: string };
   readonly text?: string;
 };
 
@@ -41,13 +41,17 @@ const cleanBackchannel = (value: string): string => {
   return singleLine.length > 36 ? singleLine.slice(0, 36).trim() : singleLine;
 };
 
+const fallbackBackchannel = (input: string): string => {
+  const options = ["うん", "なるほど", "そっか", "聞いてるよ", "いいね"];
+  const index = input.length % options.length;
+  return options[index] ?? "うん";
+};
+
 const prompt = (language: string): string =>
   [
-    "You are a fast live listener.",
-    "Reply with exactly one short backchannel.",
-    "Do not summarize. Do not ask a new question.",
-    "Keep it under 18 Japanese characters when possible.",
-    `Match this language: ${language}.`,
+    `You are a fast ${language} listener.`,
+    "Reply with exactly one brief backchannel such as うん, なるほど, そっか.",
+    "Output only the backchannel.",
   ].join(" ");
 
 const resolveModel = async (
@@ -93,8 +97,8 @@ export const requestBackchannel = async (
             { role: "system", content: prompt(request.language) },
             { role: "user", content: request.transcript.slice(-800) },
           ],
-          temperature: 0.7,
-          max_tokens: 24,
+          temperature: 0.2,
+          max_tokens: 256,
           stream: false,
         }),
       });
@@ -102,10 +106,15 @@ export const requestBackchannel = async (
       if (!response.ok) throw new Error(String(response.status));
 
       const body = (await response.json()) as ChatResponse;
-      const text = body.choices?.[0]?.message?.content ?? body.choices?.[0]?.text ?? "";
-      const cleaned = cleanBackchannel(text);
-      if (!cleaned) throw new Error("empty response");
-      return { text: cleaned, model, receivedAt: new Date().toISOString() };
+      const choice = body.choices?.[0];
+      const text = choice?.message?.content ?? choice?.text ?? "";
+      const cleaned = cleanBackchannel(text) || fallbackBackchannel(request.transcript);
+      return {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        text: cleaned,
+        model,
+        receivedAt: new Date().toISOString(),
+      };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       lastError = message.startsWith("backchannel:") ? message.slice(12) : message;

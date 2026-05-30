@@ -45,6 +45,7 @@ export type BackchannelRequest = {
 };
 
 export type BackchannelResponse = {
+  readonly id: string;
   readonly text: string;
   readonly model: string;
   readonly receivedAt: string;
