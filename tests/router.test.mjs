@@ -18,6 +18,7 @@ const validSummary = {
   evidence: ["checking"],
   suggestions: ["Keep testing."],
   scores: {
+    nonSilenceScore: 82,
     emotionWarmth: 50,
     energyTemperature: 50,
     communicationClarity: 90,

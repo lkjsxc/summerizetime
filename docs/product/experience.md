@@ -8,7 +8,7 @@ The first screen is a dark live-session dashboard, not a marketing page. It incl
 - language selection,
 - silence threshold control,
 - a live silence countdown,
-- a real microphone audio visualization,
+- a microphone volume waveform with horizontal time,
 - a chat-style conversation log between the user and AI,
 - continuous backchannel messages from a fast local or remote LLM,
 - queued or active summarization status,
@@ -38,11 +38,10 @@ The app should work best in Chrome-family browsers because speech recognition su
 - The microphone control must show an explicit on or off state.
 - The waveform must reflect Web Audio microphone input, not fixed placeholder bars.
 - The silence card must count down toward the summary boundary while listening.
-- Warmth and session indicators must derive from the latest summary or live conversation state.
-- Warmth should rise quickly with sustained speaking and be around 95 after about 30 seconds of active speech.
 - Session analysis belongs directly below the conversation log when the grid leaves vertical space there.
-- Warmth must show a small trend graph, not a static decorative line.
+- Session analysis must use line graphs.
 - The activity timeline must be dense enough to show user and AI volume trends as lines from left to right.
+- Summary cards must show a top-line non-silence score before detailed summary fields.
 
 ## Error States
 

@@ -106,24 +106,38 @@ test("keeps listening on recoverable speech recognition errors", () => {
   assert.equal(state.message, "Speech recognition error: no-speech");
 });
 
-test("stores live microphone bands for the waveform", () => {
-  const state = setAudio(listeningState(), 22, [4, 12, 44]);
+test("stores live microphone history for the waveform", () => {
+  const state = setAudio(listeningState(), 22, 1250);
 
   assert.equal(state.audioLevel, 22);
-  assert.deepEqual(state.audioBands, [4, 12, 44]);
+  assert.equal(state.audioHistory.at(-1), 22);
 });
 
 test("active speech time rises from microphone audio", () => {
   const base = { ...listeningState(), lastAudioAtMs: 1000 };
-  const first = setAudio(base, 20, [10], 1250);
-  const second = setAudio(first, 3, [1], 1500);
+  const first = setAudio(base, 20, 1250);
+  const second = setAudio(first, 3, 1500);
 
   assert.equal(first.speechMs, 250);
   assert.equal(second.speechMs, 250);
 });
 
-test("warmth reaches about 95 after thirty seconds of speech", () => {
-  const state = setNow({ ...listeningState(), speechMs: 30_000, lastWarmthAtMs: 0 }, 31_000);
+test("samples user and assistant activity for line charts", () => {
+  const withUser = applySpeechEvent(listeningState(), {
+    type: "speech",
+    text: "分析用の発話です",
+    isFinal: true,
+    atMs: 1000,
+  });
+  const withAssistant = addAssistantMessage(withUser, {
+    id: "backchannel-1",
+    text: "その観点は大事ですね。",
+    model: "local",
+    receivedAt: new Date(1500).toISOString(),
+  });
+  const state = setNow({ ...withAssistant, lastActivityAtMs: 0 }, 3100);
 
-  assert.equal(state.warmthHistory.at(-1), 95);
+  assert.equal(state.activityHistory.length, 1);
+  assert.equal(state.activityHistory[0].userVolume > 0, true);
+  assert.equal(state.activityHistory[0].aiVolume > 0, true);
 });

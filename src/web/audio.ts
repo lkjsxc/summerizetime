@@ -2,25 +2,8 @@ export type AudioMonitor = {
   readonly stop: () => void;
 };
 
-const bandCount = 24;
-
-export const compactBands = (data: Uint8Array): readonly number[] => {
-  const voiceWidth = Math.max(bandCount, Math.floor(data.length * .62));
-  const voice = data.slice(0, voiceWidth);
-  const low = voice.slice(0, Math.min(10, voice.length));
-  const lowEnergy = low.reduce((sum, value) => sum + value, 0) / Math.max(1, low.length);
-  return Array.from({ length: bandCount }, (_, index) => {
-    const position = index / Math.max(1, bandCount - 1) * (voice.length - 1);
-    const left = voice[Math.floor(position)] ?? 0;
-    const right = voice[Math.ceil(position)] ?? left;
-    const interpolated = left + (right - left) * (position % 1);
-    const movement = .55 + ((index * 7) % 10) / 18;
-    return Math.round(Math.min(100, (interpolated * movement + lowEnergy * .45) / 255 * 100));
-  });
-};
-
 export const createAudioMonitor = async (
-  emit: (level: number, bands: readonly number[]) => void,
+  emit: (level: number) => void,
 ): Promise<AudioMonitor | undefined> => {
   if (!navigator.mediaDevices?.getUserMedia) return undefined;
 
@@ -33,16 +16,15 @@ export const createAudioMonitor = async (
   const source = context.createMediaStreamSource(stream);
   source.connect(analyser);
 
-  const frequencyData = new Uint8Array(analyser.frequencyBinCount);
+  const timeData = new Uint8Array(analyser.fftSize);
   let timer = 0;
   let stopped = false;
 
   const sample = (): void => {
     if (stopped) return;
-    analyser.getByteFrequencyData(frequencyData);
-    const bands = compactBands(frequencyData);
-    const level = Math.round(bands.reduce((total, value) => total + value, 0) / bands.length);
-    emit(level, bands);
+    analyser.getByteTimeDomainData(timeData);
+    const peak = timeData.reduce((max, value) => Math.max(max, Math.abs(value - 128)), 0);
+    emit(Math.round(Math.min(100, peak / 64 * 100)));
     timer = window.setTimeout(sample, 80);
   };
 

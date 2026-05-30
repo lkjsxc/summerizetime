@@ -8,6 +8,7 @@ const validSummary = {
   evidence: ["one cue"],
   suggestions: ["one action"],
   scores: {
+    nonSilenceScore: 82,
     emotionWarmth: 50,
     energyTemperature: 45,
     communicationClarity: 70,

@@ -35,11 +35,9 @@ export type AppState = {
   readonly sessionStartedAtMs: number;
   readonly nowMs: number;
   readonly audioLevel: number;
-  readonly audioBands: readonly number[];
+  readonly audioHistory: readonly number[];
   readonly speechMs: number;
   readonly lastAudioAtMs: number;
-  readonly warmthHistory: readonly number[];
-  readonly lastWarmthAtMs: number;
   readonly activityHistory: readonly ActivityPoint[];
   readonly lastActivityAtMs: number;
   readonly status: ListeningStatus;

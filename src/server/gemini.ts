@@ -27,7 +27,10 @@ Rules:
 - Evidence must come only from this segment.
 - Scores are descriptive, not medical or diagnostic.
 - Use integer scores from 0 to 100.
+- scores.nonSilenceScore rates how continuously the speaker talked before the silence boundary.
+- A high nonSilenceScore means the speaker sustained speech without long pauses until the boundary.
 - Silence threshold used: ${request.silenceMs}ms.
+- Segment duration: ${Math.max(0, request.endedAtMs - request.startedAtMs)}ms.
 
 Transcript:
 ${request.transcript}

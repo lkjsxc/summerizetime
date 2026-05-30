@@ -124,8 +124,8 @@ const start = (): void => {
   );
   controller?.start();
   commit(setStatus(state, "listening", "Listening"));
-  void createAudioMonitor((level, bands) => {
-    if (state.status === "listening") commit(setAudio(state, level, bands));
+  void createAudioMonitor((level) => {
+    if (state.status === "listening") commit(setAudio(state, level));
   }).then((monitor) => {
     if (state.status !== "listening") monitor?.stop();
     if (state.status !== "listening") return;

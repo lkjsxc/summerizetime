@@ -8,6 +8,7 @@ const validText = JSON.stringify({
   evidence: ["valid cue"],
   suggestions: ["valid action"],
   scores: {
+    nonSilenceScore: 82,
     emotionWarmth: 50,
     energyTemperature: 50,
     communicationClarity: 90,

@@ -1,6 +1,6 @@
 import { normalizeTranscript } from "../shared/transcript.js";
 import type { BackchannelResponse } from "../shared/types.js";
-import { activityPoint, warmthScore } from "./metrics.js";
+import { activityPoint } from "./metrics.js";
 import type { AppState, BackchannelSettings, ClientSegment, ListeningStatus, SpeechEvent } from "./types.js";
 
 const createId = (prefix: string): string =>
@@ -11,11 +11,9 @@ export const initialState = (supported: boolean): AppState => ({
   sessionStartedAtMs: Date.now(),
   nowMs: Date.now(),
   audioLevel: 0,
-  audioBands: Array.from({ length: 24 }, () => 0),
+  audioHistory: Array.from({ length: 64 }, () => 0),
   speechMs: 0,
   lastAudioAtMs: Date.now(),
-  warmthHistory: [35],
-  lastWarmthAtMs: Date.now(),
   activityHistory: [],
   lastActivityAtMs: Date.now(),
   status: supported ? "idle" : "unsupported",
@@ -49,12 +47,10 @@ export const setStatus = (state: AppState, status: ListeningStatus, message = st
   ({ ...state, status, message });
 
 export const setNow = (state: AppState, nowMs: number): AppState => {
-  if (nowMs - state.lastWarmthAtMs < 1000) return { ...state, nowMs };
+  if (nowMs - state.lastActivityAtMs < 1000) return { ...state, nowMs };
   return {
     ...state,
     nowMs,
-    warmthHistory: [...state.warmthHistory, warmthScore(state)].slice(-24),
-    lastWarmthAtMs: nowMs,
     activityHistory: [...state.activityHistory, activityPoint(state, nowMs)].slice(-48),
     lastActivityAtMs: nowMs,
   };
@@ -63,12 +59,11 @@ export const setNow = (state: AppState, nowMs: number): AppState => {
 export const setAudio = (
   state: AppState,
   audioLevel: number,
-  audioBands: readonly number[],
   nowMs = Date.now(),
 ): AppState => ({
   ...state,
   audioLevel,
-  audioBands,
+  audioHistory: [...state.audioHistory, audioLevel].slice(-64),
   speechMs: audioLevel > 8 ? state.speechMs + Math.min(250, Math.max(0, nowMs - state.lastAudioAtMs)) : state.speechMs,
   lastAudioAtMs: nowMs,
   nowMs,

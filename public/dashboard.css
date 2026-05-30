@@ -16,7 +16,7 @@
 
 .conversation-feed {
   display: grid;
-  gap: 14px;
+  gap: 8px;
   max-height: 620px;
   min-height: 520px;
   overflow: auto;
@@ -36,14 +36,16 @@
 .bubble small {
   color: #9aa8ba;
   display: block;
-  margin-bottom: 4px;
+  font-size: 11px;
+  margin-bottom: 2px;
 }
 
 .bubble span {
   border-radius: 8px;
   display: inline-block;
-  line-height: 1.55;
-  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.42;
+  padding: 7px 9px;
 }
 
 .bubble.user span {
@@ -59,7 +61,7 @@
 .bubble.assistant span {
   background: rgba(255, 180, 95, .2);
   border: 1px solid rgba(255, 180, 95, .28);
-  font-size: 20px;
+  font-size: 13px;
 }
 
 .bubble.empty {
@@ -85,7 +87,7 @@
 }
 
 .score,
-.stats div {
+.stats > div:not(.activity-chart) {
   align-items: center;
   display: grid;
   gap: 8px;
@@ -93,36 +95,6 @@
 }
 
 meter { width: 100%; }
-
-.mood {
-  display: grid;
-  place-items: center;
-}
-
-.mood strong {
-  color: #ffb45f;
-  font-size: 58px;
-}
-
-.warmth-chart {
-  align-items: end;
-  background: rgba(7, 14, 24, .48);
-  border: 1px solid rgba(148, 163, 184, .16);
-  border-radius: 8px;
-  display: flex;
-  gap: 4px;
-  height: 92px;
-  overflow: hidden;
-  padding: 10px;
-}
-
-.warmth-chart i {
-  background: linear-gradient(#ffb45f, #34d399);
-  border-radius: 8px 8px 0 0;
-  flex: 1;
-  height: var(--h);
-  min-width: 3px;
-}
 
 .activity-chart {
   background: linear-gradient(rgba(148, 163, 184, .08) 1px, transparent 1px),
@@ -151,6 +123,16 @@ meter { width: 100%; }
 .activity-chart .user-line { stroke: #34d399; }
 .activity-chart .ai-line { stroke: #ffb45f; }
 
+.stats .activity-chart {
+  display: block;
+  grid-column: 1 / -1;
+  height: 210px;
+}
+
+.stats header {
+  grid-column: 1 / -1;
+}
+
 .status,
 .failed article {
   margin-top: 4px;
@@ -162,7 +144,6 @@ meter { width: 100%; }
   .dashboard,
   .mic-row,
   .controls { grid-template-columns: 1fr; }
-  .meter-card,
   .summary,
   .stats,
   .transcript-card,

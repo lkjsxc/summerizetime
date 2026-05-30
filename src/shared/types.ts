@@ -1,4 +1,5 @@
 export type Scores = {
+  readonly nonSilenceScore: number;
   readonly emotionWarmth: number;
   readonly energyTemperature: number;
   readonly communicationClarity: number;

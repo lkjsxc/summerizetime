@@ -97,9 +97,8 @@ small {
   grid-column: 3;
   grid-row: span 3;
 }
-.meter-card,
 .summary { grid-column: span 2; }
-.stats { grid-column: 3; }
+.stats { grid-column: span 2; }
 .timeline { grid-column: 1 / -1; }
 
 .mic-row {
@@ -129,9 +128,9 @@ small {
 
 .wave {
   align-items: center;
-  border-bottom: 1px solid rgba(148, 163, 184, .18);
+  background: linear-gradient(transparent 49%, rgba(148, 163, 184, .22) 50%, transparent 51%);
   display: flex;
-  gap: 5px;
+  gap: 3px;
   height: 150px;
   justify-content: space-between;
   min-width: 0;
@@ -144,7 +143,7 @@ small {
   height: var(--h);
   min-width: 2px;
   flex: 1;
-  transition: height .18s ease;
+  transition: height .08s linear;
   width: auto;
 }
 

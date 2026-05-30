@@ -8,6 +8,7 @@ export const momentSummaryJsonSchema = {
     scores: {
       type: "object",
       properties: {
+        nonSilenceScore: { type: "integer" },
         emotionWarmth: { type: "integer" },
         energyTemperature: { type: "integer" },
         communicationClarity: { type: "integer" },
@@ -16,6 +17,7 @@ export const momentSummaryJsonSchema = {
         confidence: { type: "integer" },
       },
       required: [
+        "nonSilenceScore",
         "emotionWarmth",
         "energyTemperature",
         "communicationClarity",

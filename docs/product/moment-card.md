@@ -8,10 +8,11 @@ Each summary card contains:
 - `overview`: one to three sentence summary
 - `evidence`: short quoted or paraphrased cues from the segment
 - `suggestions`: practical next actions or reflection prompts
-- `scores`: six numeric values from 0 to 100
+- `scores`: seven Gemini-provided numeric values from 0 to 100
 
 ## Scores
 
+- `nonSilenceScore`: Gemini score shown first, rating how continuously the user spoke before the silence boundary
 - `emotionWarmth`: emotional warmth and positivity
 - `energyTemperature`: intensity, urgency, or liveliness
 - `communicationClarity`: how understandable the speaker sounds

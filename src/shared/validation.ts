@@ -21,6 +21,7 @@ export const validateScores = (value: unknown): Result<Scores, string> => {
   if (!isRecord(value)) return err("scores must be an object");
 
   const score = {
+    nonSilenceScore: value.nonSilenceScore,
     emotionWarmth: value.emotionWarmth,
     energyTemperature: value.energyTemperature,
     communicationClarity: value.communicationClarity,
