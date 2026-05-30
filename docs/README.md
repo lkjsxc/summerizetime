@@ -11,6 +11,7 @@ This directory is the source of truth for the project. Agents should read docume
 - [Testing](testing/README.md): automated and manual verification.
 - [Reference](reference/README.md): external API notes and terminology.
 - [Decisions](decisions/README.md): decision records for future agents.
+- [Presentations](presentations/README.md): hackathon pitch and demo scripts.
 
 ## Reading Order
 
