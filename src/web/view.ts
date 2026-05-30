@@ -62,21 +62,37 @@ const failedSegments = (state: AppState): string => {
     .join("")}</section>`;
 };
 
-const backchannelPanel = (state: AppState): string => {
-  const messages = state.backchannels
-    .map(
-      (item) => `
-        <p class="chat assistant">
-          <span>${escapeHtml(item.text)}</span>
-          <small>${new Date(item.receivedAt).toLocaleTimeString()}</small>
-        </p>`,
-    )
-    .join("");
+const chatPanel = (state: AppState, transcript: string): string => {
+  const userParts = transcript ? transcript.match(/.{1,46}/g) ?? [] : [];
+  const userItems = userParts.slice(-5).map((part, index) => ({
+    role: "user",
+    text: part,
+    time: `00:${String(index * 8 + 18).padStart(2, "0")}`,
+  }));
+  const aiItems = state.backchannels.slice(0, 8).map((item) => ({
+    role: "assistant",
+    text: item.text,
+    time: new Date(item.receivedAt).toLocaleTimeString(),
+  }));
+  const rows = [...userItems, ...aiItems].slice(-10);
 
   return `
+    <article class="card transcript-card conversation-card">
+      <header><span>沈黙のない会話</span><small>${escapeHtml(state.backchannelMessage)}</small></header>
+      <div class="conversation-feed">
+        ${rows.length ? rows.map((row) => `
+          <p class="bubble ${row.role}">
+            <small>${row.role === "user" ? "You" : "AI"} · ${escapeHtml(row.time)}</small>
+            <span>${escapeHtml(row.text)}</span>
+          </p>`).join("") : "<p class=\"bubble empty\"><span>話し始めると、ユーザーとAIの会話がここに流れます。</span></p>"}
+      </div>
+    </article>`;
+};
+
+const backchannelPanel = (state: AppState): string => {
+  return `
     <section class="card backchannel">
-      <header><span>リアルタイム相槌</span><small>${escapeHtml(state.backchannelMessage)}</small></header>
-      <div class="chat-log">${messages || "<p class=\"chat empty\">相槌がここに流れます。</p>"}</div>
+      <header><span>会話エンジン</span><small>並列で相槌候補を生成</small></header>
       <div class="settings-grid">
         <label><input id="backchannel-enabled" type="checkbox" ${state.backchannel.enabled ? "checked" : ""}> Backchannel</label>
         <label>Endpoint <input id="backchannel-base" value="${escapeHtml(state.backchannel.baseUrl)}"></label>
@@ -86,13 +102,6 @@ const backchannelPanel = (state: AppState): string => {
         <label>Speak gap <input id="backchannel-gap" type="number" min="200" max="3000" step="100" value="${state.backchannel.speakAfterMs}"></label>
       </div>
     </section>`;
-};
-
-const transcriptRows = (text: string): string => {
-  const parts = text ? text.match(/.{1,42}/g) ?? [] : ["文字起こしがここに流れます。"];
-  return parts.slice(-7).map((part, index) => `
-    <p><time>00:${String(index * 7 + 18).padStart(2, "0")}</time><span>${escapeHtml(part)}</span></p>
-  `).join("");
 };
 
 export const render = (state: AppState): void => {
@@ -105,11 +114,6 @@ export const render = (state: AppState): void => {
 
   root.innerHTML = `
     <main class="shell">
-      <aside class="sidebar">
-        <strong class="brand">⌁ non-silence-summerizer</strong>
-        <nav><a class="active">⌂ ホーム</a><a>⌁ ライブセッション</a><a>◷ 履歴</a><a>▥ インサイト</a><a>⚙ 設定</a></nav>
-        <figure><div class="scene"></div><figcaption>沈黙は、思考の時間。<br>対話は、つながりの時間。</figcaption></figure>
-      </aside>
       <section class="workspace">
         <header class="topbar">
           <h1>non-silence-summerizer</h1>
@@ -129,7 +133,7 @@ export const render = (state: AppState): void => {
             </div>
           </article>
           <article class="card silence-card"><header><span>沈黙検知</span><small>約10秒で要約</small></header><div class="ring"><strong>${Math.round(state.silenceMs / 1000)}s</strong><span>沈黙まで</span></div></article>
-          <article class="card transcript-card"><header><span>リアルタイム文字起こし</span><small>ライブ</small></header><div class="transcript-feed">${transcriptRows(transcript)}</div></article>
+          ${chatPanel(state, transcript)}
           ${backchannelPanel(state)}
           ${latestSummary ? summaryCard(latestSummary) : fallbackSummary()}
           <article class="card meter-card"><header><span>感情・温度メーター</span><small>推移</small></header><div class="mood"><strong>☺</strong><span>ややあたたかい</span><b>72/100</b></div><div class="line-chart"></div></article>
