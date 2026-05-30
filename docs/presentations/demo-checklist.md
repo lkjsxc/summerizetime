@@ -16,6 +16,8 @@ Use a short Japanese speech sample:
 今回のハッカソンのテーマに沈黙がありました。
 雑談枠のボイスチャットも長らく沈黙に包まれていました。
 そこで今回作ったのが、このnon-silence-summerizerです。
+LLMが相槌を打ってくれるので、そのまま話し続けられます。
+最後にしばらく黙ると、話した内容が分析されてサマリーになります。
 ```
 
 Then pause briefly for a listener response.

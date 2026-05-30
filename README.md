@@ -1,8 +1,8 @@
 # non-silence-summerizer
 
-`non-silence-summerizer` is a local-first browser app for filling short speech gaps with fast LLM backchannels, then summarizing longer silence-delimited moments.
+`non-silence-summerizer` is a local-first browser app that lets a user keep talking while an LLM gives polite listener responses, then analyzes the accumulated speech and turns it into a structured summary.
 
-The browser owns microphone capture through the Web Speech API. The server owns Gemini calls so the API key never reaches browser code. Silence ends the current speech segment, and only that unsummarized segment is sent for summarization.
+The product flow is simple: the user speaks, the listener LLM keeps the conversation warm with backchannels, the user talks more, and 15 seconds of silence triggers Gemini analysis. The server owns Gemini calls so the API key never reaches browser code, and only the current unsummarized speech segment is sent for summarization.
 
 ## Screenshot
 
