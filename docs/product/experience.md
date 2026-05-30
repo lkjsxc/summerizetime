@@ -2,7 +2,7 @@
 
 ## First Screen
 
-The first screen is the working app, not a marketing page. It includes:
+The first screen is a dark live-session dashboard, not a marketing page. It includes:
 
 - a microphone start or stop control,
 - language selection,
@@ -11,6 +11,8 @@ The first screen is the working app, not a marketing page. It includes:
 - continuous backchannel text from a fast local or remote LLM,
 - queued or active summarization status,
 - moment cards in newest-first order.
+
+The layout uses a left navigation rail, a top session status bar, and dense operational cards so an AI agent can inspect the whole session state at once.
 
 ## Browser Support
 

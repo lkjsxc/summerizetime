@@ -1,0 +1,120 @@
+.ring {
+  align-items: center;
+  aspect-ratio: 1;
+  border: 14px solid #ffb45f;
+  border-radius: 50%;
+  display: grid;
+  margin: 12px auto;
+  max-width: 180px;
+  place-items: center;
+  text-align: center;
+}
+
+.ring strong { font-size: 42px; }
+
+.transcript-feed,
+.chat-log {
+  display: grid;
+  gap: 12px;
+  max-height: 326px;
+  overflow: auto;
+}
+
+.transcript-feed p,
+.chat {
+  border-bottom: 1px solid rgba(148, 163, 184, .13);
+  margin: 0;
+  padding-bottom: 10px;
+}
+
+.transcript-feed time {
+  color: #9aa8ba;
+  display: inline-block;
+  width: 54px;
+}
+
+.chat span {
+  background: linear-gradient(90deg, rgba(255, 180, 95, .2), rgba(93, 141, 255, .14));
+  border: 1px solid rgba(255, 180, 95, .24);
+  border-radius: 8px;
+  display: inline-block;
+  font-size: 22px;
+  padding: 9px 12px;
+}
+
+.summary h2 {
+  color: #ffb45f;
+  font-size: 24px;
+}
+
+.summary-list {
+  color: #d9e2ef;
+  line-height: 1.8;
+  list-style: none;
+  padding-left: 0;
+}
+
+.scores,
+.stats {
+  display: grid;
+  gap: 10px;
+}
+
+.score,
+.stats div {
+  align-items: center;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 94px 1fr 44px;
+}
+
+meter { width: 100%; }
+
+.mood {
+  display: grid;
+  place-items: center;
+}
+
+.mood strong {
+  color: #ffb45f;
+  font-size: 58px;
+}
+
+.line-chart {
+  background: linear-gradient(135deg, transparent 46%, rgba(255, 180, 95, .55) 48%, transparent 50%),
+    linear-gradient(30deg, transparent 46%, rgba(93, 141, 255, .55) 48%, transparent 50%);
+  height: 92px;
+}
+
+.timeline div {
+  display: flex;
+  gap: 4px;
+}
+
+.timeline i {
+  background: #5d8dff;
+  border-radius: 8px;
+  flex: 1;
+  height: 18px;
+}
+
+.timeline .talk { background: #ffb45f; }
+
+.status,
+.failed article {
+  margin-top: 4px;
+  padding: 12px;
+}
+
+@media (max-width: 980px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .topbar,
+  .dashboard,
+  .mic-row,
+  .controls,
+  .settings-grid { grid-template-columns: 1fr; }
+  .backchannel,
+  .summary,
+  .timeline { grid-column: auto; }
+}
