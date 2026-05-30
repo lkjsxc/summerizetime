@@ -11,11 +11,13 @@ const contentTypes: Record<string, string> = {
 
 const projectRoot = process.cwd();
 
+const staticBase = (relative: string): string =>
+  relative.startsWith("web/") || relative.startsWith("shared/") ? "dist" : "public";
+
 const resolvePublicPath = (url = "/"): string | undefined => {
   const pathname = new URL(url, "http://localhost").pathname;
-  const relative = pathname === "/" ? "public/index.html" : pathname.slice(1);
-  const base = relative.startsWith("web/") ? "dist" : "";
-  const candidate = normalize(join(projectRoot, base, relative));
+  const relative = pathname === "/" ? "index.html" : pathname.slice(1);
+  const candidate = normalize(join(projectRoot, staticBase(relative), relative));
   return candidate.startsWith(projectRoot) ? candidate : undefined;
 };
 

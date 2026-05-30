@@ -47,6 +47,18 @@ test("returns sanitized public config", async () => {
   });
 });
 
+test("serves browser assets and compiled shared modules", async () => {
+  await withServer(async () => validSummary, async (baseUrl) => {
+    const style = await fetch(`${baseUrl}/styles.css`);
+    const shared = await fetch(`${baseUrl}/shared/transcript.js`);
+
+    assert.equal(style.status, 200);
+    assert.equal(style.headers.get("content-type"), "text/css; charset=utf-8");
+    assert.equal(shared.status, 200);
+    assert.equal(shared.headers.get("content-type"), "text/javascript; charset=utf-8");
+  });
+});
+
 test("summarizes valid request", async () => {
   await withServer(async () => validSummary, async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/summarize`, {
