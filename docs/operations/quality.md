@@ -9,6 +9,8 @@ npm test
 docker compose run --rm app npm test
 ```
 
+The Compose test command must not require `.env` because build and tests do not call Gemini.
+
 `npm test` includes:
 
 - TypeScript compile,
