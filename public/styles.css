@@ -30,7 +30,7 @@ body { margin: 0; }
   align-items: center;
   display: grid;
   gap: 18px;
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: 1fr auto auto;
 }
 
 h1 {
@@ -54,6 +54,16 @@ h1 {
   padding: 10px 16px;
 }
 
+.session-pill.on {
+  border-color: rgba(52, 211, 153, .5);
+  color: #bdf7dc;
+}
+
+.session-pill.off {
+  border-color: rgba(248, 113, 113, .42);
+  color: #fecaca;
+}
+
 .session-pill,
 small {
   color: #9aa8ba;
@@ -62,7 +72,7 @@ small {
 .dashboard {
   display: grid;
   gap: 16px;
-  grid-template-columns: 1.1fr .38fr .62fr;
+  grid-template-columns: 1fr .4fr .7fr;
 }
 
 .card {
@@ -84,7 +94,6 @@ small {
 
 .mic-card { min-height: 285px; }
 .transcript-card { grid-row: span 2; }
-.backchannel { grid-column: span 2; }
 .summary { grid-column: span 2; }
 .timeline { grid-column: 1 / -1; }
 
@@ -96,14 +105,21 @@ small {
 }
 
 .mic-button {
-  aspect-ratio: 1;
+  aspect-ratio: 1.25;
   background: radial-gradient(circle, #202332, #11192a);
   border: 2px solid #ff6685;
-  border-radius: 50%;
+  border-radius: 8px;
   box-shadow: 0 0 0 18px rgba(255, 102, 133, .11);
   color: white;
   cursor: pointer;
-  font-size: 58px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.mic-button.active {
+  background: radial-gradient(circle, #103224, #11192a);
+  border-color: #34d399;
+  box-shadow: 0 0 0 18px rgba(52, 211, 153, .12);
 }
 
 .wave {
@@ -115,14 +131,18 @@ small {
 }
 
 .wave i {
-  background: linear-gradient(#9b7dff, #ff944f);
+  background: linear-gradient(#34d399, #ffb45f);
   border-radius: 10px;
   height: var(--h);
+  transition: height .18s ease;
   width: 6px;
 }
 
-.controls,
-.settings-grid {
+.wave.speaking i {
+  filter: drop-shadow(0 0 8px rgba(52, 211, 153, .45));
+}
+
+.controls {
   display: grid;
   gap: 10px;
   grid-template-columns: repeat(2, minmax(0, 1fr));

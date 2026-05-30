@@ -26,6 +26,8 @@ export type ChatMessage = {
 
 export type AppState = {
   readonly sessionId: string;
+  readonly sessionStartedAtMs: number;
+  readonly nowMs: number;
   readonly status: ListeningStatus;
   readonly language: string;
   readonly silenceMs: number;

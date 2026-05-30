@@ -29,12 +29,12 @@ Use `auto` as the model value to ask the endpoint for `/models` and use the firs
 ## Behavior
 
 - Emit only very short Japanese listener responses by default.
-- Keep requests small, frequent, and parallel enough to keep a queue of responses ready.
+- Keep requests small and send at most one new request per second while maintaining enough queue depth.
 - Release queued responses only after a short speech gap, so the app sounds like it is filling silence rather than interrupting.
 - Treat each released response as an assistant chat turn.
 - Clear the active user chat turn after a released response so the next user speech starts a new message.
 - Do not summarize in this path.
-- Stop backchannels after the silence threshold so Gemini can summarize.
+- Stop releasing backchannels after the silence threshold so Gemini can summarize.
 - Do not persist user-provided backchannel keys in browser storage.
 - Allow enough output tokens for reasoning-style local models to reach a short final `content` value.
 - If a local model spends all tokens on reasoning and returns empty content, return a short fallback backchannel so the UI does not go silent.

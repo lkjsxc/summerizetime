@@ -7,12 +7,14 @@ The first screen is a dark live-session dashboard, not a marketing page. It incl
 - a microphone start or stop control,
 - language selection,
 - silence threshold control,
+- a live silence countdown,
+- a real speaking activity visualization,
 - a chat-style conversation log between the user and AI,
 - continuous backchannel messages from a fast local or remote LLM,
 - queued or active summarization status,
 - moment cards in newest-first order.
 
-The layout has no navigation rail. The first screen is the live session itself, with a top session status bar and dense operational cards so an AI agent can inspect the whole session state at once.
+The layout has no navigation rail and no exposed engine configuration panel. The first screen is the live session itself, with dense operational cards so an AI agent can inspect the whole session state at once.
 
 ## Browser Support
 
@@ -28,8 +30,15 @@ The app should work best in Chrome-family browsers because speech recognition su
 6. User speech after an assistant chat message starts a new user chat message.
 7. After silence exceeds the threshold, the current unsummarized segment is sealed.
 8. If the browser leaves the latest phrase as interim text, the silence seal still includes it.
-9. The sealed segment is summarized once by Gemini.
+9. The sealed segment is summarized once by Gemini in the background while microphone listening remains active.
 10. The card appears without clearing the session conversation.
+
+## Live Indicators
+
+- The microphone control must show an explicit on or off state.
+- The waveform must reflect recent speech activity, not fixed placeholder bars.
+- The silence card must count down toward the summary boundary while listening.
+- Warmth and other session indicators must derive from the latest summary or live conversation state.
 
 ## Error States
 

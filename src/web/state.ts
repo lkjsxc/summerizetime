@@ -13,6 +13,8 @@ const createId = (prefix: string): string =>
 
 export const initialState = (supported: boolean): AppState => ({
   sessionId: createId("session"),
+  sessionStartedAtMs: Date.now(),
+  nowMs: Date.now(),
   status: supported ? "idle" : "unsupported",
   language: "ja-JP",
   silenceMs: 10_000,
@@ -30,7 +32,7 @@ export const initialState = (supported: boolean): AppState => ({
     baseUrl: "http://host.docker.internal:1234/v1",
     model: "auto",
     apiKey: "",
-    intervalMs: 350,
+    intervalMs: 1000,
     maxParallel: 3,
     speakAfterMs: 700,
   },
@@ -45,6 +47,8 @@ export const setStatus = (
   status: ListeningStatus,
   message = state.message,
 ): AppState => ({ ...state, status, message });
+
+export const setNow = (state: AppState, nowMs: number): AppState => ({ ...state, nowMs });
 
 export const setLanguage = (state: AppState, language: string): AppState => ({
   ...state,
@@ -113,6 +117,7 @@ export const applySpeechEvent = (state: AppState, event: SpeechEvent): AppState 
 
   const base = {
     ...state,
+    nowMs: event.atMs,
     activeUserMessageId: messageId,
     chatMessages: updateUserMessage(state, messageId, text, event.atMs, event.isFinal),
     segmentStartedAtMs: state.segmentStartedAtMs ?? event.atMs,
@@ -158,7 +163,7 @@ export const sealSegment = (state: AppState, atMs: number, minimum = 8): AppStat
     lastSpeechAtMs: undefined,
     activeUserMessageId: undefined,
     segments: [...state.segments, segment],
-    status: "summarizing",
+    status: state.status,
     message: "Summarizing latest moment",
   };
 };

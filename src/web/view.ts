@@ -16,6 +16,34 @@ const scoreRow = (name: string, value: number): string => `
   </div>
 `;
 
+const formatDuration = (ms: number): string => {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(seconds / 60);
+  return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+};
+
+const speechActive = (state: AppState): boolean =>
+  state.lastSpeechAtMs !== undefined && state.nowMs - state.lastSpeechAtMs < 900;
+
+const silenceRemainingMs = (state: AppState): number =>
+  state.lastSpeechAtMs === undefined
+    ? state.silenceMs
+    : Math.max(0, state.silenceMs - (state.nowMs - state.lastSpeechAtMs));
+
+const warmthScore = (state: AppState): number =>
+  state.summaries[0]?.summary.scores.emotionWarmth ??
+  Math.min(82, 35 + state.chatMessages.length * 5 + state.backchannels.length * 3);
+
+const waveBars = (state: AppState): string => {
+  const activity = speechActive(state) ? 1 : .25;
+  const textPower = Math.min(1, (state.currentSegment.length + state.interimTranscript.length) / 80);
+  return Array.from({ length: 34 }, (_, index) => {
+    const height = 14 + Math.round(activity * (18 + ((index * 19 + state.chatMessages.length * 7) % 58)));
+    const boosted = height + Math.round(textPower * ((index % 5) * 6));
+    return `<i style="--h:${boosted}%"></i>`;
+  }).join("");
+};
+
 const summaryCard = (summary: AppState["summaries"][number]): string => `
   <article class="card summary">
     <header>
@@ -88,20 +116,11 @@ const chatPanel = (state: AppState): string => {
     </article>`;
 };
 
-const backchannelPanel = (state: AppState): string => {
-  return `
-    <section class="card backchannel">
-      <header><span>会話エンジン</span><small>並列で相槌候補を生成</small></header>
-      <div class="settings-grid">
-        <label><input id="backchannel-enabled" type="checkbox" ${state.backchannel.enabled ? "checked" : ""}> Backchannel</label>
-        <label>Endpoint <input id="backchannel-base" value="${escapeHtml(state.backchannel.baseUrl)}"></label>
-        <label>Model <input id="backchannel-model" value="${escapeHtml(state.backchannel.model)}"></label>
-        <label>Key <input id="backchannel-key" type="password" value="${escapeHtml(state.backchannel.apiKey)}"></label>
-        <label>Parallel <input id="backchannel-parallel" type="number" min="1" max="6" value="${state.backchannel.maxParallel}"></label>
-        <label>Speak gap <input id="backchannel-gap" type="number" min="200" max="3000" step="100" value="${state.backchannel.speakAfterMs}"></label>
-      </div>
-    </section>`;
-};
+const micLabel = (listening: boolean): string => listening ? "マイク ON" : "マイク OFF";
+
+const timelineBars = (state: AppState): string =>
+  state.chatMessages.slice(-14).map((message) => `<i class="${message.role}"></i>`).join("") ||
+  Array.from({ length: 14 }, () => "<i></i>").join("");
 
 export const render = (state: AppState): void => {
   const root = document.querySelector<HTMLDivElement>("#app");
@@ -109,34 +128,36 @@ export const render = (state: AppState): void => {
   const listening = state.status === "listening";
   const disabled = state.status === "unsupported";
   const latestSummary = state.summaries[0];
+  const remaining = silenceRemainingMs(state);
+  const progress = 1 - remaining / state.silenceMs;
+  const warmth = warmthScore(state);
 
   root.innerHTML = `
     <main class="shell">
       <section class="workspace">
         <header class="topbar">
           <h1>non-silence-summerizer</h1>
-          <div class="session-pill">● セッション中 <strong>00:18:42</strong></div>
-          <span>♨ ややあたたかい</span><span>♚ 2人で会話中</span>
+          <div class="session-pill ${listening ? "on" : "off"}">● ${micLabel(listening)} <strong>${formatDuration(state.nowMs - state.sessionStartedAtMs)}</strong></div>
+          <span>♨ ${warmth}/100</span>
         </header>
         <section class="dashboard">
           <article class="card mic-card">
-            <header><span>ライブマイク</span><small>${listening ? "マイク ON" : "待機中"}</small></header>
+            <header><span>ライブマイク</span><small>${micLabel(listening)}</small></header>
             <div class="mic-row">
-              <button id="toggle" class="mic-button" ${disabled ? "disabled" : ""}>${listening ? "⏸" : "🎙"}</button>
-              <div class="wave">${Array.from({ length: 34 }, (_, i) => `<i style="--h:${20 + (i * 17) % 72}%"></i>`).join("")}</div>
+              <button id="toggle" class="mic-button ${listening ? "active" : ""}" ${disabled ? "disabled" : ""}>${micLabel(listening)}</button>
+              <div class="wave ${speechActive(state) ? "speaking" : ""}">${waveBars(state)}</div>
             </div>
             <div class="controls">
               <select id="language"><option value="ja-JP" ${state.language === "ja-JP" ? "selected" : ""}>Japanese</option><option value="en-US" ${state.language === "en-US" ? "selected" : ""}>English</option></select>
               <label>Silence <input id="silence" type="range" min="2000" max="20000" step="1000" value="${state.silenceMs}"></label>
             </div>
           </article>
-          <article class="card silence-card"><header><span>沈黙検知</span><small>約10秒で要約</small></header><div class="ring"><strong>${Math.round(state.silenceMs / 1000)}s</strong><span>沈黙まで</span></div></article>
+          <article class="card silence-card"><header><span>沈黙検知</span><small>${state.lastSpeechAtMs ? "カウント中" : "発話待ち"}</small></header><div class="ring" style="--p:${progress}"><strong>${(remaining / 1000).toFixed(1)}s</strong><span>沈黙まで</span></div></article>
           ${chatPanel(state)}
-          ${backchannelPanel(state)}
           ${latestSummary ? summaryCard(latestSummary) : fallbackSummary()}
-          <article class="card meter-card"><header><span>感情・温度メーター</span><small>推移</small></header><div class="mood"><strong>☺</strong><span>ややあたたかい</span><b>72/100</b></div><div class="line-chart"></div></article>
-          <article class="card stats"><header><span>セッション分析</span></header><div><b>08:32</b><span>発話時間</span></div><div><b>10:10</b><span>沈黙時間</span></div><div><b>↗</b><span>上昇中</span></div><div><b>18:42</b><span>進行中</span></div></article>
-          <article class="card timeline"><header><span>会話アクティビティタイムライン</span><small>話している / 沈黙</small></header><div>${Array.from({ length: 14 }, (_, i) => `<i class="${i % 3 === 0 ? "talk" : "quiet"}"></i>`).join("")}</div></article>
+          <article class="card meter-card"><header><span>温かさ</span><small>${latestSummary ? "最新要約" : "会話量"}</small></header><div class="mood"><strong>${warmth}</strong><span>${warmth >= 70 ? "あたたかい" : warmth >= 45 ? "自然" : "立ち上がり中"}</span><b>/100</b></div><div class="line-chart" style="--warmth:${warmth}%"></div></article>
+          <article class="card stats"><header><span>セッション分析</span></header><div><b>${formatDuration(state.nowMs - state.sessionStartedAtMs)}</b><span>経過</span></div><div><b>${state.chatMessages.filter((item) => item.role === "user").length}</b><span>発話</span></div><div><b>${state.backchannels.length}</b><span>相槌</span></div><div><b>${state.summaries.length}</b><span>要約</span></div></article>
+          <article class="card timeline"><header><span>会話アクティビティタイムライン</span><small>You / AI</small></header><div>${timelineBars(state)}</div></article>
         </section>
         <section class="status ${state.status}">${escapeHtml(state.message)}</section>
         ${failedSegments(state)}

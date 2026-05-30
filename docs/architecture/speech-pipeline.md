@@ -19,6 +19,7 @@ The app stores:
 - current unsummarized segment text,
 - last speech activity timestamp,
 - segment start timestamp,
+- current UI clock timestamp,
 - chat messages for user and assistant turns,
 - active user chat message id,
 - sealed segment queue.
@@ -26,6 +27,8 @@ The app stores:
 Silence seals only the current unsummarized segment. Previous summarized text is retained for display but not resent.
 
 When the browser has not finalized the latest phrase, silence sealing uses current final segment text plus current interim text. This keeps the summary path alive when speech recognition leaves the last utterance as an interim hypothesis.
+
+Gemini summarization is background work. It must not move the listening state out of `listening`, because the speech adapter uses that state to restart browser recognition after ordinary recognition stops.
 
 ## Minimum Segment Gate
 

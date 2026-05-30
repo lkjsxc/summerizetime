@@ -9,6 +9,7 @@ import {
   sealSegment,
   setLanguage,
   setBackchannel,
+  setNow,
   setSilenceMs,
   setStatus,
   updateSegment,
@@ -51,7 +52,8 @@ const submitPending = async (): Promise<void> => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Summary failed";
-    commit(updateSegment(setStatus(state, "error", message), segment.segmentId, { status: "failed", error: message }));
+    const next = controller ? { ...state, message } : setStatus(state, "error", message);
+    commit(updateSegment(next, segment.segmentId, { status: "failed", error: message }));
   }
 };
 
@@ -139,34 +141,14 @@ const bind = (): void => {
     commit(setSilenceMs(state, Number((event.target as HTMLInputElement).value)));
   });
 
-  document.querySelector("#backchannel-enabled")?.addEventListener("change", (event) => {
-    commit(setBackchannel(state, { enabled: (event.target as HTMLInputElement).checked }));
-  });
-
-  document.querySelector("#backchannel-base")?.addEventListener("change", (event) => {
-    commit(setBackchannel(state, { baseUrl: (event.target as HTMLInputElement).value }));
-  });
-
-  document.querySelector("#backchannel-model")?.addEventListener("change", (event) => {
-    commit(setBackchannel(state, { model: (event.target as HTMLInputElement).value }));
-  });
-
-  document.querySelector("#backchannel-key")?.addEventListener("change", (event) => {
-    commit(setBackchannel(state, { apiKey: (event.target as HTMLInputElement).value }));
-  });
-
-  document.querySelector("#backchannel-parallel")?.addEventListener("change", (event) => {
-    commit(setBackchannel(state, { maxParallel: Number((event.target as HTMLInputElement).value) }));
-  });
-
-  document.querySelector("#backchannel-gap")?.addEventListener("change", (event) => {
-    commit(setBackchannel(state, { speakAfterMs: Number((event.target as HTMLInputElement).value) }));
-  });
-
   document.querySelectorAll<HTMLButtonElement>("[data-retry]").forEach((button) => {
     button.addEventListener("click", () => retry(button.dataset.retry ?? ""));
   });
 };
+
+setInterval(() => {
+  if (state.status === "listening") commit(setNow(state, Date.now()));
+}, 250);
 
 setInterval(() => {
   const now = Date.now();

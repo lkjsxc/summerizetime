@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { isBackchannelReady } from "../dist/web/backchannel.js";
 import { isSilenceReady } from "../dist/web/silence.js";
 import {
   addAssistantMessage,
@@ -49,4 +50,29 @@ test("seals interim speech after silence", () => {
   const sealed = sealSegment(state, 11_000);
   assert.equal(sealed.segments.length, 1);
   assert.equal(sealed.segments[0].text, "まだ確定していない発話です");
+});
+
+test("keeps listening while sealing a segment for summary", () => {
+  const state = applySpeechEvent(listeningState(), {
+    type: "speech",
+    text: "要約中もマイクを止めない",
+    isFinal: true,
+    atMs: 1000,
+  });
+  const sealed = sealSegment(state, 11_000);
+
+  assert.equal(sealed.status, "listening");
+  assert.equal(sealed.segments.length, 1);
+});
+
+test("uses a one second default backchannel request interval", () => {
+  const state = applySpeechEvent(listeningState(), {
+    type: "speech",
+    text: "短い間隔で相槌を準備する",
+    isFinal: true,
+    atMs: 1000,
+  });
+
+  assert.equal(state.backchannel.intervalMs, 1000);
+  assert.equal(isBackchannelReady(state, 1200), true);
 });
