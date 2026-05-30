@@ -75,6 +75,7 @@ const summaryCard = (summary: AppState["summaries"][number]): string => `
       ${summary.summary.suggestions.map((item) => `<li>★ ${escapeHtml(item)}</li>`).join("")}
     </ul>
     <div class="scores">
+      ${scoreRow("非沈黙", summary.summary.scores.nonSilenceScore)}
       ${scoreRow("雰囲気", summary.summary.scores.emotionWarmth)}
       ${scoreRow("話の勢い", summary.summary.scores.energyTemperature)}
       ${scoreRow("伝わりやすさ", summary.summary.scores.communicationClarity)}
