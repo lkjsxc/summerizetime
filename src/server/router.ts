@@ -43,6 +43,7 @@ const mapError = (error: unknown): { status: number; body: { error: ApiError } }
     return { status: 502, body: errorBody("invalid_summary", message.split(":")[1] ?? message) };
   }
 
+  console.error("summarize failed", message);
   return { status: 502, body: errorBody("gateway_error", "Gemini request failed") };
 };
 

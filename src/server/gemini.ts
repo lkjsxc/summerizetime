@@ -6,6 +6,18 @@ import type { MomentSummary, SummaryRequest } from "../shared/types.js";
 
 export type Summarizer = (request: SummaryRequest) => Promise<MomentSummary>;
 
+export const parseGeminiSummary = (text: string | undefined): MomentSummary => {
+  try {
+    const parsed: unknown = JSON.parse(text ?? "{}");
+    const validated = validateMomentSummary(parsed);
+    if (!validated.ok) throw new Error(validated.error);
+    return validated.value;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Invalid JSON";
+    throw new Error(`invalid_summary:${message}`);
+  }
+};
+
 const buildPrompt = (request: SummaryRequest): string => `
 Summarize this spoken moment in ${request.language}.
 
@@ -38,13 +50,10 @@ export const createGeminiSummarizer = (config: AppConfig): Summarizer => {
         responseMimeType: "application/json",
         responseJsonSchema: momentSummaryJsonSchema,
         temperature: 0.2,
-        maxOutputTokens: 700,
+        maxOutputTokens: 1600,
       },
     });
 
-    const parsed: unknown = JSON.parse(response.text ?? "{}");
-    const validated = validateMomentSummary(parsed);
-    if (!validated.ok) throw new Error(`invalid_summary:${validated.error}`);
-    return validated.value;
+    return parseGeminiSummary(response.text);
   };
 };
