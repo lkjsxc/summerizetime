@@ -28,9 +28,10 @@ Use `auto` as the model value to ask the endpoint for `/models` and use the firs
 
 ## Behavior
 
-- Emit only very short Japanese listener responses by default.
-- Keep requests small and send at most one new request per second while maintaining enough queue depth.
+- Emit one content-aware Japanese listener response in a short sentence, not only a single filler word.
+- Keep requests small and release at most one visible response every two seconds.
 - Release queued responses only after a short speech gap, so the app sounds like it is filling silence rather than interrupting.
+- Continue releasing responses until the silence threshold ends the moment.
 - Treat each released response as an assistant chat turn.
 - Clear the active user chat turn after a released response so the next user speech starts a new message.
 - Do not summarize in this path.

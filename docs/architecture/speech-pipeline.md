@@ -33,7 +33,7 @@ Gemini summarization is background work. It must not move the listening state ou
 
 Speech recognition errors such as `no-speech`, `aborted`, and `network` are recoverable notices while the user is listening. They must not switch the app to the off state.
 
-The audio visualization uses `getUserMedia` plus an analyser node. It is independent from recognition transcripts, because Web Speech does not expose raw input amplitude.
+The audio visualization uses `getUserMedia` plus an analyser node. It is independent from recognition transcripts, because Web Speech does not expose raw input amplitude. Voice-band energy is spread across the full display so the waveform reads as lively even when speech energy is concentrated in low frequencies.
 
 ## Minimum Segment Gate
 

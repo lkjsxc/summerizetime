@@ -19,3 +19,11 @@ export const shouldReleaseBackchannel = (state: AppState, nowMs: number): boolea
   state.backchannelQueue.length > 0 &&
   state.lastSpeechAtMs !== undefined &&
   nowMs - state.lastSpeechAtMs >= state.backchannel.speakAfterMs;
+
+export const canReleaseBackchannelNow = (
+  state: AppState,
+  nowMs: number,
+  lastReleasedAtMs: number,
+): boolean =>
+  shouldReleaseBackchannel(state, nowMs) &&
+  nowMs - lastReleasedAtMs >= state.backchannel.intervalMs;

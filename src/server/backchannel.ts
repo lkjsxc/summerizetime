@@ -38,20 +38,21 @@ const modelsEndpointFor = (baseUrl: string): string => {
 
 const cleanBackchannel = (value: string): string => {
   const singleLine = value.replace(/\s+/g, " ").trim();
-  return singleLine.length > 36 ? singleLine.slice(0, 36).trim() : singleLine;
+  return singleLine.length > 90 ? singleLine.slice(0, 90).trim() : singleLine;
 };
 
 const fallbackBackchannel = (input: string): string => {
-  const options = ["うん", "なるほど", "そっか", "聞いてるよ", "いいね"];
-  const index = input.length % options.length;
-  return options[index] ?? "うん";
+  const topic = input.replace(/\s+/g, " ").trim().slice(-24);
+  return topic ? `うん、${topic}という点が気になっているんだね。` : "うん、その感じをもう少し聞かせて。";
 };
 
 const prompt = (language: string): string =>
   [
     `You are a fast ${language} listener.`,
-    "Reply with exactly one brief backchannel such as うん, なるほど, そっか.",
-    "Output only the backchannel.",
+    "Reply with exactly one natural, content-aware listener response.",
+    "Use one short Japanese sentence, roughly 20 to 60 Japanese characters.",
+    "Mention or reflect a concrete topic from the user's latest speech.",
+    "Do not ask multiple questions. Output only the listener response.",
   ].join(" ");
 
 const resolveModel = async (
@@ -97,7 +98,7 @@ export const requestBackchannel = async (
             { role: "system", content: prompt(request.language) },
             { role: "user", content: request.transcript.slice(-800) },
           ],
-          temperature: 0.2,
+          temperature: 0.45,
           max_tokens: 256,
           stream: false,
         }),

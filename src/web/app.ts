@@ -1,6 +1,6 @@
 import { requestBackchannel, summarizeSegment } from "./api.js";
 import { createAudioMonitor } from "./audio.js";
-import { backchannelContext, isBackchannelReady, shouldReleaseBackchannel } from "./backchannel.js";
+import { backchannelContext, canReleaseBackchannelNow, isBackchannelReady } from "./backchannel.js";
 import { isSilenceReady } from "./silence.js";
 import { createSpeechController, supportsSpeechRecognition } from "./speech.js";
 import {
@@ -24,6 +24,7 @@ let controller: ReturnType<typeof createSpeechController> | undefined;
 let audioMonitor: Awaited<ReturnType<typeof createAudioMonitor>> | undefined;
 let backchannelInFlight = 0;
 let lastBackchannelAtMs = 0;
+let lastBackchannelReleaseAtMs = 0;
 
 const scrollConversationToLatest = (): void => {
   requestAnimationFrame(() => {
@@ -181,7 +182,10 @@ setInterval(() => {
 }, 200);
 
 setInterval(() => {
-  if (shouldReleaseBackchannel(state, Date.now())) releaseBackchannel();
+  const now = Date.now();
+  if (!canReleaseBackchannelNow(state, now, lastBackchannelReleaseAtMs)) return;
+  lastBackchannelReleaseAtMs = now;
+  releaseBackchannel();
 }, 120);
 
 commit(state);

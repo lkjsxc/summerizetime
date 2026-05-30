@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isBackchannelReady } from "../dist/web/backchannel.js";
+import { canReleaseBackchannelNow, isBackchannelReady } from "../dist/web/backchannel.js";
 import { isSilenceReady } from "../dist/web/silence.js";
 import {
   addAssistantMessage,
@@ -66,7 +66,7 @@ test("keeps listening while sealing a segment for summary", () => {
   assert.equal(sealed.segments.length, 1);
 });
 
-test("uses a one second default backchannel request interval", () => {
+test("uses a two second default backchannel request interval", () => {
   const state = applySpeechEvent(listeningState(), {
     type: "speech",
     text: "短い間隔で相槌を準備する",
@@ -74,8 +74,24 @@ test("uses a one second default backchannel request interval", () => {
     atMs: 1000,
   });
 
-  assert.equal(state.backchannel.intervalMs, 1000);
+  assert.equal(state.backchannel.intervalMs, 2000);
   assert.equal(isBackchannelReady(state, 1200), true);
+});
+
+test("releases visible backchannels no faster than every two seconds", () => {
+  const state = {
+    ...applySpeechEvent(listeningState(), {
+      type: "speech",
+      text: "相槌の間隔を確認する",
+      isFinal: true,
+      atMs: 1000,
+    }),
+    backchannelQueue: [{ id: "b", text: "うん、その話の流れはわかるよ。", model: "m", receivedAt: new Date().toISOString() }],
+  };
+
+  assert.equal(canReleaseBackchannelNow(state, 1800, 0), false);
+  assert.equal(canReleaseBackchannelNow(state, 3000, 800), true);
+  assert.equal(canReleaseBackchannelNow(state, 3600, 3000), false);
 });
 
 test("keeps listening on recoverable speech recognition errors", () => {

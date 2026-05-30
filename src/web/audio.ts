@@ -4,13 +4,18 @@ export type AudioMonitor = {
 
 const bandCount = 24;
 
-const compactBands = (data: Uint8Array): readonly number[] => {
-  const width = Math.max(1, Math.floor(data.length / bandCount));
+export const compactBands = (data: Uint8Array): readonly number[] => {
+  const voiceWidth = Math.max(bandCount, Math.floor(data.length * .62));
+  const voice = data.slice(0, voiceWidth);
+  const low = voice.slice(0, Math.min(10, voice.length));
+  const lowEnergy = low.reduce((sum, value) => sum + value, 0) / Math.max(1, low.length);
   return Array.from({ length: bandCount }, (_, index) => {
-    const start = index * width;
-    const values = data.slice(start, start + width);
-    const sum = values.reduce((total, value) => total + value, 0);
-    return Math.round((sum / Math.max(1, values.length) / 255) * 100);
+    const position = index / Math.max(1, bandCount - 1) * (voice.length - 1);
+    const left = voice[Math.floor(position)] ?? 0;
+    const right = voice[Math.ceil(position)] ?? left;
+    const interpolated = left + (right - left) * (position % 1);
+    const movement = .55 + ((index * 7) % 10) / 18;
+    return Math.round(Math.min(100, (interpolated * movement + lowEnergy * .45) / 255 * 100));
   });
 };
 

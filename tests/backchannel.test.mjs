@@ -30,7 +30,7 @@ test("requests one OpenAI-compatible backchannel", async () => {
     request.on("data", (chunk) => {
       const body = JSON.parse(String(chunk));
       assert.equal(body.max_tokens, 256);
-      assert.equal(body.temperature, 0.2);
+      assert.equal(body.temperature, 0.45);
     });
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify({ choices: [{ message: { content: "うん、聞いてるよ" } }] }));
@@ -51,7 +51,7 @@ test("requests one OpenAI-compatible backchannel", async () => {
 test("trims long backchannels", async () => {
   await withChatServer((_request, response) => {
     response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify({ choices: [{ message: { content: "あ".repeat(80) } }] }));
+    response.end(JSON.stringify({ choices: [{ message: { content: "あ".repeat(140) } }] }));
   }, async (baseUrl) => {
     const result = await requestBackchannel(config, {
       sessionId: "s",
@@ -61,7 +61,7 @@ test("trims long backchannels", async () => {
       model: "fast-listener",
     });
 
-    assert.equal(result.text.length, 36);
+    assert.equal(result.text.length, 90);
   });
 });
 
