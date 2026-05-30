@@ -39,8 +39,10 @@ The app should work best in Chrome-family browsers because speech recognition su
 - The waveform must reflect Web Audio microphone input, not fixed placeholder bars.
 - The silence card must count down toward the summary boundary while listening.
 - Warmth and session indicators must derive from the latest summary or live conversation state.
+- Warmth should rise quickly with sustained speaking and be around 95 after about 30 seconds of active speech.
 - Session analysis belongs directly below the conversation log when the grid leaves vertical space there.
 - Warmth must show a small trend graph, not a static decorative line.
+- The activity timeline must be dense enough to show user and AI volume trends as lines from left to right.
 
 ## Error States
 

@@ -29,6 +29,8 @@ Use `auto` as the model value to ask the endpoint for `/models` and use the firs
 ## Behavior
 
 - Emit one content-aware Japanese listener response in a short sentence, not only a single filler word.
+- Avoid formulaic mirroring such as `という点が気になっているんだね`.
+- If the local model returns empty or repetitive text, use a varied deterministic fallback based on the latest speech topic.
 - Keep requests small and release at most one visible response every two seconds.
 - Release queued responses only after a short speech gap, so the app sounds like it is filling silence rather than interrupting.
 - Continue releasing responses until the silence threshold ends the moment.

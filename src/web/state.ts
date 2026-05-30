@@ -1,5 +1,6 @@
 import { normalizeTranscript } from "../shared/transcript.js";
 import type { BackchannelResponse } from "../shared/types.js";
+import { activityPoint, warmthScore } from "./metrics.js";
 import type { AppState, BackchannelSettings, ClientSegment, ListeningStatus, SpeechEvent } from "./types.js";
 
 const createId = (prefix: string): string =>
@@ -11,8 +12,12 @@ export const initialState = (supported: boolean): AppState => ({
   nowMs: Date.now(),
   audioLevel: 0,
   audioBands: Array.from({ length: 24 }, () => 0),
+  speechMs: 0,
+  lastAudioAtMs: Date.now(),
   warmthHistory: [35],
   lastWarmthAtMs: Date.now(),
+  activityHistory: [],
+  lastActivityAtMs: Date.now(),
   status: supported ? "idle" : "unsupported",
   language: "ja-JP",
   silenceMs: 10_000,
@@ -40,15 +45,8 @@ export const initialState = (supported: boolean): AppState => ({
   message: supported ? "Ready" : "Speech recognition is unavailable in this browser.",
 });
 
-export const setStatus = (
-  state: AppState,
-  status: ListeningStatus,
-  message = state.message,
-): AppState => ({ ...state, status, message });
-
-const warmthScore = (state: AppState): number =>
-  state.summaries[0]?.summary.scores.emotionWarmth ??
-  Math.min(82, 35 + state.chatMessages.length * 5 + state.backchannels.length * 3);
+export const setStatus = (state: AppState, status: ListeningStatus, message = state.message): AppState =>
+  ({ ...state, status, message });
 
 export const setNow = (state: AppState, nowMs: number): AppState => {
   if (nowMs - state.lastWarmthAtMs < 1000) return { ...state, nowMs };
@@ -57,6 +55,8 @@ export const setNow = (state: AppState, nowMs: number): AppState => {
     nowMs,
     warmthHistory: [...state.warmthHistory, warmthScore(state)].slice(-24),
     lastWarmthAtMs: nowMs,
+    activityHistory: [...state.activityHistory, activityPoint(state, nowMs)].slice(-48),
+    lastActivityAtMs: nowMs,
   };
 };
 
@@ -64,24 +64,22 @@ export const setAudio = (
   state: AppState,
   audioLevel: number,
   audioBands: readonly number[],
+  nowMs = Date.now(),
 ): AppState => ({
   ...state,
   audioLevel,
   audioBands,
-  nowMs: Date.now(),
+  speechMs: audioLevel > 8 ? state.speechMs + Math.min(250, Math.max(0, nowMs - state.lastAudioAtMs)) : state.speechMs,
+  lastAudioAtMs: nowMs,
+  nowMs,
 });
 
 export const setLanguage = (state: AppState, language: string): AppState => ({ ...state, language });
 
 export const setSilenceMs = (state: AppState, silenceMs: number): AppState => ({ ...state, silenceMs });
 
-export const setBackchannel = (
-  state: AppState,
-  patch: Partial<BackchannelSettings>,
-): AppState => ({
-  ...state,
-  backchannel: { ...state.backchannel, ...patch },
-});
+export const setBackchannel = (state: AppState, patch: Partial<BackchannelSettings>): AppState =>
+  ({ ...state, backchannel: { ...state.backchannel, ...patch } });
 
 export const addAssistantMessage = (
   state: AppState,

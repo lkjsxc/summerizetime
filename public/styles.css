@@ -95,7 +95,7 @@ small {
 .mic-card { min-height: 285px; }
 .transcript-card {
   grid-column: 3;
-  grid-row: span 2;
+  grid-row: span 3;
 }
 .meter-card,
 .summary { grid-column: span 2; }

@@ -8,6 +8,7 @@ import {
   initialState,
   sealSegment,
   setAudio,
+  setNow,
   setStatus,
 } from "../dist/web/state.js";
 
@@ -110,4 +111,19 @@ test("stores live microphone bands for the waveform", () => {
 
   assert.equal(state.audioLevel, 22);
   assert.deepEqual(state.audioBands, [4, 12, 44]);
+});
+
+test("active speech time rises from microphone audio", () => {
+  const base = { ...listeningState(), lastAudioAtMs: 1000 };
+  const first = setAudio(base, 20, [10], 1250);
+  const second = setAudio(first, 3, [1], 1500);
+
+  assert.equal(first.speechMs, 250);
+  assert.equal(second.speechMs, 250);
+});
+
+test("warmth reaches about 95 after thirty seconds of speech", () => {
+  const state = setNow({ ...listeningState(), speechMs: 30_000, lastWarmthAtMs: 0 }, 31_000);
+
+  assert.equal(state.warmthHistory.at(-1), 95);
 });

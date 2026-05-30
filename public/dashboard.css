@@ -17,7 +17,8 @@
 .conversation-feed {
   display: grid;
   gap: 14px;
-  max-height: 326px;
+  max-height: 620px;
+  min-height: 520px;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -123,20 +124,32 @@ meter { width: 100%; }
   min-width: 3px;
 }
 
-.timeline div {
-  display: flex;
-  gap: 4px;
-}
-
-.timeline i {
-  background: #5d8dff;
+.activity-chart {
+  background: linear-gradient(rgba(148, 163, 184, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, .08) 1px, transparent 1px);
+  background-size: 100% 25%, 6.25% 100%;
+  border: 1px solid rgba(148, 163, 184, .16);
   border-radius: 8px;
-  flex: 1;
-  height: 18px;
+  height: 170px;
+  overflow: hidden;
+  padding: 8px;
 }
 
-.timeline .assistant { background: #ffb45f; }
-.timeline .user { background: #34d399; }
+.activity-chart svg {
+  height: 100%;
+  width: 100%;
+}
+
+.activity-chart polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.activity-chart .user-line { stroke: #34d399; }
+.activity-chart .ai-line { stroke: #ffb45f; }
 
 .status,
 .failed article {

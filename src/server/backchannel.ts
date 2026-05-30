@@ -41,18 +41,44 @@ const cleanBackchannel = (value: string): string => {
   return singleLine.length > 90 ? singleLine.slice(0, 90).trim() : singleLine;
 };
 
-const fallbackBackchannel = (input: string): string => {
-  const topic = input.replace(/\s+/g, " ").trim().slice(-24);
-  return topic ? `うん、${topic}という点が気になっているんだね。` : "うん、その感じをもう少し聞かせて。";
+const extractTopic = (input: string): string => {
+  const recent = input.replace(/\s+/g, " ").split(/[。！？!?]/).filter(Boolean).at(-1) ?? input;
+  if (/返答|相槌/.test(recent)) return "返答の自然さ";
+  if (/温かさ/.test(recent)) return "温かさの推移";
+  if (/タイムライン|アクティビティ/.test(recent)) return "会話量の見え方";
+  return recent
+    .replace(/(してください|してほしいです|したいです|なんとか|現状|かなり|イマイチ|ひどい)/g, "")
+    .replace(/(という点が気になっているんだよね|という点が気になっているんだね|みたいな)/g, "")
+    .replace(/[、,。.\s]+$/g, "")
+    .trim()
+    .slice(-26);
 };
+
+const hashText = (value: string): number =>
+  [...value].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+
+const fallbackBackchannel = (input: string): string => {
+  const topic = extractTopic(input) || "その話";
+  const options = [
+    `なるほど、${topic}の違和感はたしかに体験を左右しそう。`,
+    `うん、${topic}は今の流れだとかなり大事なところだね。`,
+    `そっか、${topic}が自然に見えるかで印象が変わりそう。`,
+    `聞いてるよ、${topic}の調整はもう少し詰める価値がありそう。`,
+  ];
+  return options[hashText(input) % options.length] ?? options[0];
+};
+
+const weakBackchannel = (value: string): boolean =>
+  /という点が気になって|もう少し聞かせて|^うん$|^なるほど$|^そっか$/.test(value);
 
 const prompt = (language: string): string =>
   [
     `You are a fast ${language} listener.`,
-    "Reply with exactly one natural, content-aware listener response.",
-    "Use one short Japanese sentence, roughly 20 to 60 Japanese characters.",
-    "Mention or reflect a concrete topic from the user's latest speech.",
-    "Do not ask multiple questions. Output only the listener response.",
+    "Reply with one warm, specific listener response in Japanese.",
+    "Use 28 to 70 Japanese characters and vary the wording each time.",
+    "React to a concrete topic from the latest speech; do not merely mirror it.",
+    "Never use: という点が気になっているんだね, もう少し聞かせて.",
+    "Output only the response.",
   ].join(" ");
 
 const resolveModel = async (
@@ -109,10 +135,11 @@ export const requestBackchannel = async (
       const body = (await response.json()) as ChatResponse;
       const choice = body.choices?.[0];
       const text = choice?.message?.content ?? choice?.text ?? "";
-      const cleaned = cleanBackchannel(text) || fallbackBackchannel(request.transcript);
+      const cleaned = cleanBackchannel(text);
+      const safeText = !cleaned || weakBackchannel(cleaned) ? fallbackBackchannel(request.transcript) : cleaned;
       return {
         id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        text: cleaned,
+        text: safeText,
         model,
         receivedAt: new Date().toISOString(),
       };

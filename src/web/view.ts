@@ -1,3 +1,4 @@
+import { warmthScore as liveWarmthScore } from "./metrics.js";
 import type { AppState } from "./types.js";
 
 const escapeHtml = (value: string): string =>
@@ -27,10 +28,6 @@ const silenceRemainingMs = (state: AppState): number =>
     ? state.silenceMs
     : Math.max(0, state.silenceMs - (state.nowMs - state.lastSpeechAtMs));
 
-const warmthScore = (state: AppState): number =>
-  state.summaries[0]?.summary.scores.emotionWarmth ??
-  Math.min(82, 35 + state.chatMessages.length * 5 + state.backchannels.length * 3);
-
 const waveBars = (state: AppState): string => {
   return state.audioBands.map((value) => {
     const height = Math.max(6, Math.min(100, value * 1.7 + state.audioLevel * .45));
@@ -40,6 +37,18 @@ const waveBars = (state: AppState): string => {
 
 const warmthGraph = (state: AppState): string =>
   state.warmthHistory.map((value) => `<i style="--h:${Math.max(8, value)}%"></i>`).join("");
+
+const linePoints = (
+  points: AppState["activityHistory"],
+  key: "userVolume" | "aiVolume",
+): string => {
+  const max = Math.max(12, ...points.flatMap((point) => [point.userVolume, point.aiVolume]));
+  return points.map((point, index) => {
+    const x = points.length < 2 ? 98 : index / (points.length - 1) * 100;
+    const y = 92 - Math.min(88, point[key] / max * 88);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+};
 
 const summaryCard = (summary: AppState["summaries"][number]): string => `
   <article class="card summary">
@@ -115,9 +124,14 @@ const chatPanel = (state: AppState): string => {
 
 const micLabel = (listening: boolean): string => listening ? "マイク ON" : "マイク OFF";
 
-const timelineBars = (state: AppState): string =>
-  state.chatMessages.slice(-14).map((message) => `<i class="${message.role}"></i>`).join("") ||
-  Array.from({ length: 14 }, () => "<i></i>").join("");
+const activityChart = (state: AppState): string => {
+  const points = state.activityHistory.length ? state.activityHistory : [{ atMs: state.nowMs, userVolume: 0, aiVolume: 0 }];
+  return `
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polyline class="user-line" points="${linePoints(points, "userVolume")}"></polyline>
+      <polyline class="ai-line" points="${linePoints(points, "aiVolume")}"></polyline>
+    </svg>`;
+};
 
 export const render = (state: AppState): void => {
   const root = document.querySelector<HTMLDivElement>("#app");
@@ -127,7 +141,7 @@ export const render = (state: AppState): void => {
   const latestSummary = state.summaries[0];
   const remaining = silenceRemainingMs(state);
   const progress = 1 - remaining / state.silenceMs;
-  const warmth = warmthScore(state);
+  const warmth = Math.round(liveWarmthScore(state));
 
   root.innerHTML = `
     <main class="shell">
@@ -153,8 +167,8 @@ export const render = (state: AppState): void => {
           ${chatPanel(state)}
           ${latestSummary ? summaryCard(latestSummary) : fallbackSummary()}
           <article class="card meter-card"><header><span>温かさ</span><small>${latestSummary ? "最新要約" : "会話量"}</small></header><div class="mood"><strong>${warmth}</strong><span>${warmth >= 70 ? "あたたかい" : warmth >= 45 ? "自然" : "立ち上がり中"}</span><b>/100</b></div><div class="warmth-chart">${warmthGraph(state)}</div></article>
-          <article class="card stats"><header><span>セッション分析</span></header><div><b>${formatDuration(state.nowMs - state.sessionStartedAtMs)}</b><span>経過</span></div><div><b>${state.chatMessages.filter((item) => item.role === "user").length}</b><span>発話</span></div><div><b>${state.backchannels.length}</b><span>相槌</span></div><div><b>${state.summaries.length}</b><span>要約</span></div></article>
-          <article class="card timeline"><header><span>会話アクティビティタイムライン</span><small>You / AI</small></header><div>${timelineBars(state)}</div></article>
+          <article class="card stats"><header><span>セッション分析</span></header><div><b>${formatDuration(state.nowMs - state.sessionStartedAtMs)}</b><span>経過</span></div><div><b>${formatDuration(state.speechMs)}</b><span>発話量</span></div><div><b>${state.backchannels.length}</b><span>相槌</span></div><div><b>${state.summaries.length}</b><span>要約</span></div></article>
+          <article class="card timeline"><header><span>会話アクティビティタイムライン</span><small>You / AI</small></header><div class="activity-chart">${activityChart(state)}</div></article>
         </section>
         <section class="status ${state.status}">${escapeHtml(state.message)}</section>
         ${failedSegments(state)}

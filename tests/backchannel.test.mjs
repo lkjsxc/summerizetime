@@ -73,7 +73,7 @@ test("resolves auto model from OpenAI-compatible models endpoint", async () => {
       return;
     }
 
-    response.end(JSON.stringify({ choices: [{ message: { content: "なるほど" } }] }));
+    response.end(JSON.stringify({ choices: [{ message: { content: "なるほど、その流れは自然に進んでいるね。" } }] }));
   }, async (baseUrl) => {
     const result = await requestBackchannel(config, {
       sessionId: "s",
@@ -84,6 +84,42 @@ test("resolves auto model from OpenAI-compatible models endpoint", async () => {
     });
 
     assert.equal(result.model, "loaded-model");
-    assert.equal(result.text, "なるほど");
+    assert.equal(result.text, "なるほど、その流れは自然に進んでいるね。");
+  });
+});
+
+test("replaces repetitive local-model fallback phrases", async () => {
+  await withChatServer((_request, response) => {
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify({ choices: [{ message: { content: "という点が気になっているんだね。" } }] }));
+  }, async (baseUrl) => {
+    const result = await requestBackchannel(config, {
+      sessionId: "s",
+      language: "ja-JP",
+      transcript: "温かさの推移グラフをもっと自然にしたいです",
+      baseUrl,
+      model: "fast-listener",
+    });
+
+    assert.equal(result.text.includes("という点が気になって"), false);
+    assert.ok(result.text.length > 20);
+  });
+});
+
+test("uses topic names instead of copying complaint wording", async () => {
+  await withChatServer((_request, response) => {
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify({ choices: [{ message: { content: "" } }] }));
+  }, async (baseUrl) => {
+    const result = await requestBackchannel(config, {
+      sessionId: "s",
+      language: "ja-JP",
+      transcript: "という点が気になっているんだよねみたいな返答はやめたいです",
+      baseUrl,
+      model: "fast-listener",
+    });
+
+    assert.equal(result.text.includes("という点"), false);
+    assert.ok(result.text.includes("返答の自然さ"));
   });
 });
