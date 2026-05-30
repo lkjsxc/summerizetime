@@ -103,12 +103,24 @@ meter { width: 100%; }
   font-size: 58px;
 }
 
-.line-chart {
-  background:
-    linear-gradient(90deg, rgba(52, 211, 153, .28) var(--warmth), rgba(148, 163, 184, .14) 0),
-    linear-gradient(135deg, transparent 46%, rgba(255, 180, 95, .45) 48%, transparent 50%);
+.warmth-chart {
+  align-items: end;
+  background: rgba(7, 14, 24, .48);
+  border: 1px solid rgba(148, 163, 184, .16);
   border-radius: 8px;
+  display: flex;
+  gap: 4px;
   height: 92px;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.warmth-chart i {
+  background: linear-gradient(#ffb45f, #34d399);
+  border-radius: 8px 8px 0 0;
+  flex: 1;
+  height: var(--h);
+  min-width: 3px;
 }
 
 .timeline div {
@@ -137,6 +149,9 @@ meter { width: 100%; }
   .dashboard,
   .mic-row,
   .controls { grid-template-columns: 1fr; }
+  .meter-card,
   .summary,
+  .stats,
+  .transcript-card,
   .timeline { grid-column: auto; }
 }

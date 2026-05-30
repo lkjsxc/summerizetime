@@ -1,12 +1,6 @@
 import { normalizeTranscript } from "../shared/transcript.js";
 import type { BackchannelResponse } from "../shared/types.js";
-import type {
-  AppState,
-  BackchannelSettings,
-  ClientSegment,
-  ListeningStatus,
-  SpeechEvent,
-} from "./types.js";
+import type { AppState, BackchannelSettings, ClientSegment, ListeningStatus, SpeechEvent } from "./types.js";
 
 const createId = (prefix: string): string =>
   `${prefix}-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
@@ -15,6 +9,10 @@ export const initialState = (supported: boolean): AppState => ({
   sessionId: createId("session"),
   sessionStartedAtMs: Date.now(),
   nowMs: Date.now(),
+  audioLevel: 0,
+  audioBands: Array.from({ length: 24 }, () => 0),
+  warmthHistory: [35],
+  lastWarmthAtMs: Date.now(),
   status: supported ? "idle" : "unsupported",
   language: "ja-JP",
   silenceMs: 10_000,
@@ -48,17 +46,34 @@ export const setStatus = (
   message = state.message,
 ): AppState => ({ ...state, status, message });
 
-export const setNow = (state: AppState, nowMs: number): AppState => ({ ...state, nowMs });
+const warmthScore = (state: AppState): number =>
+  state.summaries[0]?.summary.scores.emotionWarmth ??
+  Math.min(82, 35 + state.chatMessages.length * 5 + state.backchannels.length * 3);
 
-export const setLanguage = (state: AppState, language: string): AppState => ({
+export const setNow = (state: AppState, nowMs: number): AppState => {
+  if (nowMs - state.lastWarmthAtMs < 1000) return { ...state, nowMs };
+  return {
+    ...state,
+    nowMs,
+    warmthHistory: [...state.warmthHistory, warmthScore(state)].slice(-24),
+    lastWarmthAtMs: nowMs,
+  };
+};
+
+export const setAudio = (
+  state: AppState,
+  audioLevel: number,
+  audioBands: readonly number[],
+): AppState => ({
   ...state,
-  language,
+  audioLevel,
+  audioBands,
+  nowMs: Date.now(),
 });
 
-export const setSilenceMs = (state: AppState, silenceMs: number): AppState => ({
-  ...state,
-  silenceMs,
-});
+export const setLanguage = (state: AppState, language: string): AppState => ({ ...state, language });
+
+export const setSilenceMs = (state: AppState, silenceMs: number): AppState => ({ ...state, silenceMs });
 
 export const setBackchannel = (
   state: AppState,
@@ -109,7 +124,9 @@ const updateUserMessage = (
 };
 
 export const applySpeechEvent = (state: AppState, event: SpeechEvent): AppState => {
-  if (event.type === "error") return setStatus(state, "error", event.message);
+  if (event.type === "error") {
+    return event.recoverable ? { ...state, message: event.message } : setStatus(state, "error", event.message);
+  }
 
   const text = normalizeTranscript(event.text);
   if (!text) return state;
@@ -163,7 +180,6 @@ export const sealSegment = (state: AppState, atMs: number, minimum = 8): AppStat
     lastSpeechAtMs: undefined,
     activeUserMessageId: undefined,
     segments: [...state.segments, segment],
-    status: state.status,
     message: "Summarizing latest moment",
   };
 };

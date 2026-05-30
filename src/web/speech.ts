@@ -34,6 +34,9 @@ const recognitionConstructor = (): RecognitionConstructor | undefined => {
 export const supportsSpeechRecognition = (): boolean =>
   recognitionConstructor() !== undefined;
 
+const recoverableError = (error: string): boolean =>
+  ["aborted", "network", "no-speech"].includes(error);
+
 export const createSpeechController = (
   language: string,
   emit: (event: SpeechEvent) => void,
@@ -43,9 +46,18 @@ export const createSpeechController = (
   if (!Constructor) return undefined;
 
   const recognition = new Constructor();
+  let active = false;
   recognition.lang = language;
   recognition.continuous = true;
   recognition.interimResults = true;
+
+  const startRecognition = (): void => {
+    try {
+      recognition.start();
+    } catch {
+      if (active && shouldRestart()) window.setTimeout(startRecognition, 350);
+    }
+  };
 
   recognition.onresult = (event) => {
     for (let index = event.resultIndex; index < event.results.length; index += 1) {
@@ -55,15 +67,25 @@ export const createSpeechController = (
   };
 
   recognition.onerror = (event) => {
-    emit({ type: "error", message: `Speech recognition error: ${event.error}` });
+    emit({
+      type: "error",
+      message: `Speech recognition error: ${event.error}`,
+      recoverable: recoverableError(event.error),
+    });
   };
 
   recognition.onend = () => {
-    if (shouldRestart()) recognition.start();
+    if (active && shouldRestart()) window.setTimeout(startRecognition, 150);
   };
 
   return {
-    start: () => recognition.start(),
-    stop: () => recognition.stop(),
+    start: () => {
+      active = true;
+      startRecognition();
+    },
+    stop: () => {
+      active = false;
+      recognition.stop();
+    },
   };
 };

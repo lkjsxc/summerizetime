@@ -28,6 +28,10 @@ export type AppState = {
   readonly sessionId: string;
   readonly sessionStartedAtMs: number;
   readonly nowMs: number;
+  readonly audioLevel: number;
+  readonly audioBands: readonly number[];
+  readonly warmthHistory: readonly number[];
+  readonly lastWarmthAtMs: number;
   readonly status: ListeningStatus;
   readonly language: string;
   readonly silenceMs: number;
@@ -59,4 +63,4 @@ export type BackchannelSettings = {
 
 export type SpeechEvent =
   | { readonly type: "speech"; readonly text: string; readonly isFinal: boolean; readonly atMs: number }
-  | { readonly type: "error"; readonly message: string };
+  | { readonly type: "error"; readonly message: string; readonly recoverable: boolean };

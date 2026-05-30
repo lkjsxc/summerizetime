@@ -7,6 +7,7 @@ import {
   applySpeechEvent,
   initialState,
   sealSegment,
+  setAudio,
   setStatus,
 } from "../dist/web/state.js";
 
@@ -75,4 +76,22 @@ test("uses a one second default backchannel request interval", () => {
 
   assert.equal(state.backchannel.intervalMs, 1000);
   assert.equal(isBackchannelReady(state, 1200), true);
+});
+
+test("keeps listening on recoverable speech recognition errors", () => {
+  const state = applySpeechEvent(listeningState(), {
+    type: "error",
+    message: "Speech recognition error: no-speech",
+    recoverable: true,
+  });
+
+  assert.equal(state.status, "listening");
+  assert.equal(state.message, "Speech recognition error: no-speech");
+});
+
+test("stores live microphone bands for the waveform", () => {
+  const state = setAudio(listeningState(), 22, [4, 12, 44]);
+
+  assert.equal(state.audioLevel, 22);
+  assert.deepEqual(state.audioBands, [4, 12, 44]);
 });

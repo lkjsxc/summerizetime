@@ -20,6 +20,7 @@ The app stores:
 - last speech activity timestamp,
 - segment start timestamp,
 - current UI clock timestamp,
+- microphone audio level and compact frequency bands,
 - chat messages for user and assistant turns,
 - active user chat message id,
 - sealed segment queue.
@@ -29,6 +30,10 @@ Silence seals only the current unsummarized segment. Previous summarized text is
 When the browser has not finalized the latest phrase, silence sealing uses current final segment text plus current interim text. This keeps the summary path alive when speech recognition leaves the last utterance as an interim hypothesis.
 
 Gemini summarization is background work. It must not move the listening state out of `listening`, because the speech adapter uses that state to restart browser recognition after ordinary recognition stops.
+
+Speech recognition errors such as `no-speech`, `aborted`, and `network` are recoverable notices while the user is listening. They must not switch the app to the off state.
+
+The audio visualization uses `getUserMedia` plus an analyser node. It is independent from recognition transcripts, because Web Speech does not expose raw input amplitude.
 
 ## Minimum Segment Gate
 

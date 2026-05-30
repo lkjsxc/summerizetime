@@ -22,9 +22,6 @@ const formatDuration = (ms: number): string => {
   return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 };
 
-const speechActive = (state: AppState): boolean =>
-  state.lastSpeechAtMs !== undefined && state.nowMs - state.lastSpeechAtMs < 900;
-
 const silenceRemainingMs = (state: AppState): number =>
   state.lastSpeechAtMs === undefined
     ? state.silenceMs
@@ -35,14 +32,14 @@ const warmthScore = (state: AppState): number =>
   Math.min(82, 35 + state.chatMessages.length * 5 + state.backchannels.length * 3);
 
 const waveBars = (state: AppState): string => {
-  const activity = speechActive(state) ? 1 : .25;
-  const textPower = Math.min(1, (state.currentSegment.length + state.interimTranscript.length) / 80);
-  return Array.from({ length: 34 }, (_, index) => {
-    const height = 14 + Math.round(activity * (18 + ((index * 19 + state.chatMessages.length * 7) % 58)));
-    const boosted = height + Math.round(textPower * ((index % 5) * 6));
-    return `<i style="--h:${boosted}%"></i>`;
+  return state.audioBands.map((value) => {
+    const height = Math.max(6, Math.min(100, value * 1.7 + state.audioLevel * .45));
+    return `<i style="--h:${height}%"></i>`;
   }).join("");
 };
+
+const warmthGraph = (state: AppState): string =>
+  state.warmthHistory.map((value) => `<i style="--h:${Math.max(8, value)}%"></i>`).join("");
 
 const summaryCard = (summary: AppState["summaries"][number]): string => `
   <article class="card summary">
@@ -145,7 +142,7 @@ export const render = (state: AppState): void => {
             <header><span>ライブマイク</span><small>${micLabel(listening)}</small></header>
             <div class="mic-row">
               <button id="toggle" class="mic-button ${listening ? "active" : ""}" ${disabled ? "disabled" : ""}>${micLabel(listening)}</button>
-              <div class="wave ${speechActive(state) ? "speaking" : ""}">${waveBars(state)}</div>
+              <div class="wave ${state.audioLevel > 8 ? "speaking" : ""}">${waveBars(state)}</div>
             </div>
             <div class="controls">
               <select id="language"><option value="ja-JP" ${state.language === "ja-JP" ? "selected" : ""}>Japanese</option><option value="en-US" ${state.language === "en-US" ? "selected" : ""}>English</option></select>
@@ -155,7 +152,7 @@ export const render = (state: AppState): void => {
           <article class="card silence-card"><header><span>沈黙検知</span><small>${state.lastSpeechAtMs ? "カウント中" : "発話待ち"}</small></header><div class="ring" style="--p:${progress}"><strong>${(remaining / 1000).toFixed(1)}s</strong><span>沈黙まで</span></div></article>
           ${chatPanel(state)}
           ${latestSummary ? summaryCard(latestSummary) : fallbackSummary()}
-          <article class="card meter-card"><header><span>温かさ</span><small>${latestSummary ? "最新要約" : "会話量"}</small></header><div class="mood"><strong>${warmth}</strong><span>${warmth >= 70 ? "あたたかい" : warmth >= 45 ? "自然" : "立ち上がり中"}</span><b>/100</b></div><div class="line-chart" style="--warmth:${warmth}%"></div></article>
+          <article class="card meter-card"><header><span>温かさ</span><small>${latestSummary ? "最新要約" : "会話量"}</small></header><div class="mood"><strong>${warmth}</strong><span>${warmth >= 70 ? "あたたかい" : warmth >= 45 ? "自然" : "立ち上がり中"}</span><b>/100</b></div><div class="warmth-chart">${warmthGraph(state)}</div></article>
           <article class="card stats"><header><span>セッション分析</span></header><div><b>${formatDuration(state.nowMs - state.sessionStartedAtMs)}</b><span>経過</span></div><div><b>${state.chatMessages.filter((item) => item.role === "user").length}</b><span>発話</span></div><div><b>${state.backchannels.length}</b><span>相槌</span></div><div><b>${state.summaries.length}</b><span>要約</span></div></article>
           <article class="card timeline"><header><span>会話アクティビティタイムライン</span><small>You / AI</small></header><div>${timelineBars(state)}</div></article>
         </section>

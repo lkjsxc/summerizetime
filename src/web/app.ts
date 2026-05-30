@@ -1,4 +1,5 @@
 import { requestBackchannel, summarizeSegment } from "./api.js";
+import { createAudioMonitor } from "./audio.js";
 import { backchannelContext, isBackchannelReady, shouldReleaseBackchannel } from "./backchannel.js";
 import { isSilenceReady } from "./silence.js";
 import { createSpeechController, supportsSpeechRecognition } from "./speech.js";
@@ -8,6 +9,7 @@ import {
   initialState,
   sealSegment,
   setLanguage,
+  setAudio,
   setBackchannel,
   setNow,
   setSilenceMs,
@@ -19,6 +21,7 @@ import { render } from "./view.js";
 
 let state: AppState = initialState(supportsSpeechRecognition());
 let controller: ReturnType<typeof createSpeechController> | undefined;
+let audioMonitor: Awaited<ReturnType<typeof createAudioMonitor>> | undefined;
 let backchannelInFlight = 0;
 let lastBackchannelAtMs = 0;
 
@@ -120,11 +123,23 @@ const start = (): void => {
   );
   controller?.start();
   commit(setStatus(state, "listening", "Listening"));
+  void createAudioMonitor((level, bands) => {
+    if (state.status === "listening") commit(setAudio(state, level, bands));
+  }).then((monitor) => {
+    if (state.status !== "listening") monitor?.stop();
+    if (state.status !== "listening") return;
+    audioMonitor = monitor;
+  }).catch((error) => {
+    const message = error instanceof Error ? error.message : "Audio monitor unavailable";
+    commit({ ...state, message });
+  });
 };
 
 const stop = (): void => {
   controller?.stop();
+  audioMonitor?.stop();
   controller = undefined;
+  audioMonitor = undefined;
   commit(setStatus(state, "idle", "Ready"));
 };
 
