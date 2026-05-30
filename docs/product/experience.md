@@ -40,7 +40,6 @@ The app should work best in Chrome-family browsers because speech recognition su
 - The silence card must count down toward the summary boundary while listening.
 - Session analysis belongs directly below the conversation log when the grid leaves vertical space there.
 - Session analysis must use line graphs.
-- The activity timeline must be dense enough to show user and AI volume trends as lines from left to right.
 - Summary cards must show a top-line non-silence score before detailed summary fields.
 
 ## Error States

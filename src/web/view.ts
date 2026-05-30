@@ -140,15 +140,6 @@ const lineChart = (
   </div>`;
 };
 
-const activityChart = (state: AppState): string => {
-  const points = state.activityHistory.length ? state.activityHistory : [{ atMs: state.nowMs, userVolume: 0, aiVolume: 0 }];
-  return `
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-      <polyline class="user-line" points="${linePoints(points, "userVolume")}"></polyline>
-      <polyline class="ai-line" points="${linePoints(points, "aiVolume")}"></polyline>
-    </svg>`;
-};
-
 export const render = (state: AppState): void => {
   const root = document.querySelector<HTMLDivElement>("#app");
   if (!root) return;
@@ -181,7 +172,6 @@ export const render = (state: AppState): void => {
           ${chatPanel(state)}
           ${latestSummary ? summaryCard(latestSummary) : fallbackSummary()}
           <article class="card stats"><header><span>セッション分析</span><small>ユーザー / AI</small></header>${lineChart(state.activityHistory, "セッション分析")}<div><b>${formatDuration(state.speechMs)}</b><span>発話量</span></div><div><b>${state.backchannels.length}</b><span>相槌</span></div></article>
-          <article class="card timeline"><header><span>会話アクティビティタイムライン</span><small>ユーザー / AI</small></header><div class="activity-chart">${activityChart(state)}</div></article>
         </section>
         <section class="status ${state.status}">${escapeHtml(state.message)}</section>
         ${failedSegments(state)}

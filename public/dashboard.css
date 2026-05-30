@@ -146,6 +146,5 @@ meter { width: 100%; }
   .controls { grid-template-columns: 1fr; }
   .summary,
   .stats,
-  .transcript-card,
-  .timeline { grid-column: auto; }
+  .transcript-card { grid-column: auto; }
 }

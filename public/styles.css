@@ -99,7 +99,6 @@ small {
 }
 .summary { grid-column: span 2; }
 .stats { grid-column: span 2; }
-.timeline { grid-column: 1 / -1; }
 
 .mic-row {
   align-items: center;
