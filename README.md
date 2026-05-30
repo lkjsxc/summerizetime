@@ -4,6 +4,10 @@
 
 The browser owns microphone capture through the Web Speech API. The server owns Gemini calls so the API key never reaches browser code. Silence ends the current speech segment, and only that unsummarized segment is sent for summarization.
 
+## Screenshot
+
+![Live session screenshot](docs/presentations/live-session-screenshot.png)
+
 ## Start Here
 
 - [Documentation map](docs/README.md)
